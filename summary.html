@@ -116,42 +116,52 @@ body{background:#f1f5f9;font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSy
     <div class="about-body"><b>Agent inputs:</b> Prompt + Reference Files (Google Drive).<br><br><b>Ground truth (NOT shown to agents):</b> Sanity Check + Solution Logic + Verifiers.</div></div>
   <div class="about-card"><div class="about-title">🔬 Two-layer grading</div>
     <div class="about-body">Solution Logic: deterministic reasoning path. Verifiers: atomic pass/fail checks. Both used together.</div></div>
+  <div class="about-card"><div class="about-title">📏 Scoring metrics</div>
+    <div class="about-body"><b>VPR (Verifier Pass Rate):</b> Fraction of binary ground-truth verifiers passed (deterministic, no subjectivity). Mean ~15 verifiers per task.<br><br><b>Rubric Score (r̄):</b> Mean of 5 SME-scored criteria (DI, AR, RF, EP, FD), each 0–3. Captures holistic quality beyond step-level checks.<br><br><b>VRS (Verifier-Rubric Score):</b> Single 0–100 composite combining both layers:<br><code style="font-size:11px;background:#f1f5f9;padding:2px 6px;border-radius:4px;">VRS = 50% × VPR + 50% × (r̄ / 3) × 100</code><br>If any rubric criterion = 0, VRS is set to 0 (strict zero-gate).</div></div>
+  <div class="about-card"><div class="about-title">📋 Rubric criteria (each scored 0–3)</div>
+    <div class="about-body" style="font-size:12px;line-height:1.75;">
+      <b>DI — Data Integrity:</b> Are source numbers extracted and used correctly? No fabrication, no misreading of files, correct units and conversions.<br>
+      <b>AR — Analytical Rigor:</b> Is the reasoning logically sound? Correct formulas, proper causal chains, no circular logic or unjustified leaps.<br>
+      <b>RF — Relevance &amp; Focus:</b> Does the response address the actual question? No scope drift, no irrelevant tangents, key deliverables present.<br>
+      <b>EP — Execution Precision:</b> Are calculations, thresholds, and comparisons executed accurately? Arithmetic correctness, correct application of rules and constraints.<br>
+      <b>FD — Format &amp; Deliverability:</b> Is the output structured, readable, and in the requested format? Tables, charts, summaries where required; client-ready quality.
+    </div></div>
   <div class="about-card"><div class="about-title">✅ ACCEPT criterion</div>
-    <div class="about-body">ACCEPT requires <b>all three</b>:<br>1. Verifier Pass Rate ≥ <b>80%</b><br>2. Rubric Average ≥ <b>2.5</b><br>3. No criterion scored <b>0</b></div></div>
+    <div class="about-body">A response is marked <b>ACCEPT</b> only when <b>all three</b> conditions hold:<br>&nbsp;&nbsp;1. VPR (Verifier Pass Rate) ≥ <b>80%</b><br>&nbsp;&nbsp;2. Rubric Average (r̄) ≥ <b>2.5</b> (out of 3)<br>&nbsp;&nbsp;3. No individual rubric criterion scored <b>0</b></div></div>
   <div class="about-card"><div class="about-title">📊 Difficulty classification</div>
     <div class="about-body"><span style="color:#dc2626;font-weight:700;">Hard</span>: 0 agents ACCEPT<br><span style="color:#d97706;font-weight:700;">Medium</span>: 1 agent ACCEPTs<br><span style="color:#059669;font-weight:700;">Easy</span>: 2+ agents ACCEPT</div></div>
 </div></div>
 <div class="scorecards" id="summary">
   <div class="scorecard">
   <div class="sc-header"><span class="sc-badge" style="background:#059669;">OpenAI o3</span><span class="sc-model">o3-deep-research</span></div>
-  <div class="sc-vrs-row"><div class="sc-vrs-label">Mean VRS (50% verifier + 50% rubric)</div>
+  <div class="sc-vrs-row"><div class="sc-vrs-label">Mean VRS — Verifier-Rubric Score (50% VPR + 50% rubric)</div>
     <div class="sc-vrs-bar"><div class="sc-vrs-track"><div class="sc-vrs-fill" style="width:76.96000000000001px;background:#d97706;"></div></div>
     <span class="sc-vrs-val" style="color:#d97706;">48</span></div></div>
   <div class="sc-grid">
     <div><div class="sc-stat-lbl">Mean rubric (0–3)</div><div class="sc-stat-val">1.55</div></div>
-    <div><div class="sc-stat-lbl">Mean verifier pass rate</div><div class="sc-stat-val">44%</div></div>
+    <div><div class="sc-stat-lbl">Mean VPR (Verifier Pass Rate)</div><div class="sc-stat-val">44%</div></div>
     <div><div class="sc-stat-lbl">ACCEPT count</div><div class="sc-stat-val">3/13</div></div>
     <div><div class="sc-stat-lbl">Tasks graded</div><div class="sc-stat-val">13</div></div>
   </div></div>
   <div class="scorecard">
   <div class="sc-header"><span class="sc-badge" style="background:#7c3aed;">Claude</span><span class="sc-model">claude-opus-4-6</span></div>
-  <div class="sc-vrs-row"><div class="sc-vrs-label">Mean VRS (50% verifier + 50% rubric)</div>
+  <div class="sc-vrs-row"><div class="sc-vrs-label">Mean VRS — Verifier-Rubric Score (50% VPR + 50% rubric)</div>
     <div class="sc-vrs-bar"><div class="sc-vrs-track"><div class="sc-vrs-fill" style="width:105.28px;background:#059669;"></div></div>
     <span class="sc-vrs-val" style="color:#059669;">66</span></div></div>
   <div class="sc-grid">
     <div><div class="sc-stat-lbl">Mean rubric (0–3)</div><div class="sc-stat-val">1.94</div></div>
-    <div><div class="sc-stat-lbl">Mean verifier pass rate</div><div class="sc-stat-val">68%</div></div>
+    <div><div class="sc-stat-lbl">Mean VPR (Verifier Pass Rate)</div><div class="sc-stat-val">68%</div></div>
     <div><div class="sc-stat-lbl">ACCEPT count</div><div class="sc-stat-val">3/13</div></div>
     <div><div class="sc-stat-lbl">Tasks graded</div><div class="sc-stat-val">13</div></div>
   </div></div>
   <div class="scorecard">
   <div class="sc-header"><span class="sc-badge" style="background:#0284c7;">Gemini</span><span class="sc-model">gemini-pro-3-1-deep-research</span></div>
-  <div class="sc-vrs-row"><div class="sc-vrs-label">Mean VRS (50% verifier + 50% rubric)</div>
+  <div class="sc-vrs-row"><div class="sc-vrs-label">Mean VRS — Verifier-Rubric Score (50% VPR + 50% rubric)</div>
     <div class="sc-vrs-bar"><div class="sc-vrs-track"><div class="sc-vrs-fill" style="width:116.64000000000001px;background:#059669;"></div></div>
     <span class="sc-vrs-val" style="color:#059669;">73</span></div></div>
   <div class="sc-grid">
     <div><div class="sc-stat-lbl">Mean rubric (0–3)</div><div class="sc-stat-val">2.12</div></div>
-    <div><div class="sc-stat-lbl">Mean verifier pass rate</div><div class="sc-stat-val">75%</div></div>
+    <div><div class="sc-stat-lbl">Mean VPR (Verifier Pass Rate)</div><div class="sc-stat-val">75%</div></div>
     <div><div class="sc-stat-lbl">ACCEPT count</div><div class="sc-stat-val">5/13</div></div>
     <div><div class="sc-stat-lbl">Tasks graded</div><div class="sc-stat-val">13</div></div>
   </div></div>
@@ -160,12 +170,12 @@ body{background:#f1f5f9;font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSy
 <table class="tasks-table">
 <thead><tr>
 <th>#</th><th>Task</th><th>Domain</th><th>Type</th><th>Difficulty</th>
-<th style="text-align:center;color:#059669;">o3 rubric</th>
-<th style="text-align:center;color:#059669;">o3 VPR</th>
-<th style="text-align:center;color:#7c3aed;">Claude rubric</th>
-<th style="text-align:center;color:#7c3aed;">Claude VPR</th>
-<th style="text-align:center;color:#0284c7;">Gemini rubric</th>
-<th style="text-align:center;color:#0284c7;">Gemini VPR</th>
+<th style="text-align:center;color:#059669;">o3 r̄ (Rubric Avg)</th>
+<th style="text-align:center;color:#059669;">o3 VPR (Verifier Pass Rate)</th>
+<th style="text-align:center;color:#7c3aed;">Claude r̄ (Rubric Avg)</th>
+<th style="text-align:center;color:#7c3aed;">Claude VPR (Verifier Pass Rate)</th>
+<th style="text-align:center;color:#0284c7;">Gemini r̄ (Rubric Avg)</th>
+<th style="text-align:center;color:#0284c7;">Gemini VPR (Verifier Pass Rate)</th>
 <th>ACCEPT</th>
 </tr></thead><tbody>
 <tr data-href="task_01.html">
