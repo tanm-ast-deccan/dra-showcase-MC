@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DRA-MC-03 — Eval Task</title>
+<style>
+@import "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap";
+@import "https://fonts.googleapis.com/css2?family=Unbounded:wght@200..900&display=swap";
+@import "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap";
+
+:root {
+  --color-primary: #3b82f6; --color-primary-hover: #2563eb;
+  --color-gray-50: #f9fafb; --color-gray-100: #f3f4f6; --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db; --color-gray-400: #9ca3af; --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563; --color-gray-700: #374151; --color-gray-800: #1f2937;
+  --c-o3: #059669; --c-claude: #7c3aed; --c-gemini: #0284c7;
+  --spacing-2: .5rem; --spacing-3: .75rem; --spacing-4: 1rem;
+  --spacing-6: 1.5rem; --spacing-8: 2rem;
+  --radius-md: .375rem; --radius-lg: .5rem;
+  --shadow-sm: 0 1px 2px 0 rgba(0,0,0,.05);
+  --content-pad: 2rem;
+  --content-max: 900px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+ 
+body{background-color:#f8f8f7;font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif;font-size:14px;line-height:1.5;color:var(--color-gray-800);}
+.page-wrap{min-height:100vh;display:flex;flex-direction:column;}
+
+.topbar{height:52px;display:flex;align-items:center;gap:12px;padding:0 var(--content-pad);background:#fff;border-bottom:1px solid var(--color-gray-200);box-shadow:var(--shadow-sm);position:sticky;top:0;z-index:50;}
+.topbar-badge{font-size:.75rem;font-weight:600;background:var(--color-primary);color:#fff;padding:.2rem .55rem;border-radius:var(--radius-md);font-family:"JetBrains Mono",monospace;letter-spacing:.01em;flex-shrink:0;}
+.tag-domain{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5b21b6;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+.tag-type{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#92400e;background:#fef3c7;border:1px solid #fde68a;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+.topbar-title{font-size:.875rem;font-weight:600;color:var(--color-gray-700);white-space:normal;line-height:1.35;max-width:min(100%,720px);}
+.topbar-spacer{flex:1;}
+
+.hero{background:#fff;border-bottom:1px solid var(--color-gray-200);padding:var(--spacing-8) var(--content-pad) var(--spacing-6);}
+.hero-eyebrow{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--color-primary);margin-bottom:var(--spacing-2);}
+.hero-heading{font-family:"Unbounded",sans-serif;font-size:1.4rem;font-weight:500;color:var(--color-gray-800);line-height:1.3;margin-bottom:var(--spacing-2);max-width:var(--content-max);}
+.hero-desc{font-size:.875rem;color:var(--color-gray-500);max-width:var(--content-max);line-height:1.7;margin-bottom:var(--spacing-6);}
+.stats-row{display:flex;gap:var(--spacing-3);flex-wrap:wrap;max-width:var(--content-max);}
+.stat-card{background:var(--color-gray-50);border:1px solid var(--color-gray-200);border-radius:var(--radius-lg);padding:var(--spacing-3) var(--spacing-4);min-width:130px;box-shadow:var(--shadow-sm);}
+.stat-val{font-family:"Unbounded",sans-serif;font-size:1.5rem;font-weight:600;line-height:1;}
+.stat-lbl{font-size:.7rem;color:var(--color-gray-500);margin-top:4px;}
+.accept-note{margin-top:var(--spacing-4);font-size:.875rem;color:#475569;background:#f8fafc;border-left:3px solid #94a3b8;border-radius:0 6px 6px 0;padding:12px 18px;line-height:1.65;max-width:var(--content-max);}
+.accept-note b{color:#1f2937;font-weight:600;}
+.scorecard-note{margin-top:var(--spacing-3);font-size:.78rem;color:var(--color-gray-400);max-width:var(--content-max);line-height:1.6;}
+
+.section-header{padding:var(--spacing-6) var(--content-pad) 0;}
+.section-label{font-size:.7rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--color-gray-400);margin-bottom:var(--spacing-2);}
+.section-desc{font-size:.875rem;color:var(--color-gray-500);max-width:var(--content-max);line-height:1.7;}
+.section-meta{list-style:none;display:flex;flex-direction:column;gap:6px;margin-top:4px;}
+.section-meta li{font-size:.875rem;color:var(--color-gray-500);line-height:1.65;}
+.section-meta li b{color:var(--color-gray-700);}
+.ref-note{margin-top:14px;font-size:.8rem;color:#475569;background:#f8fafc;border-left:3px solid var(--color-primary);border-radius:0 6px 6px 0;padding:7px 14px;display:inline-block;}
+.ref-note a{color:var(--color-primary);text-decoration:none;font-weight:500;}
+.ref-note a:hover{text-decoration:underline;}
+
+.tabs-wrap{background:#fff;border-bottom:1px solid var(--color-gray-200);padding:0 var(--content-pad);margin-top:var(--spacing-6);display:flex;position:sticky;top:52px;z-index:40;}
+.tab-btn{background:none;border:none;cursor:pointer;padding:.75rem var(--spacing-4);font-size:.875rem;font-weight:500;color:var(--color-gray-500);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s;white-space:nowrap;font-family:"Plus Jakarta Sans",sans-serif;}
+.tab-btn:hover{color:var(--color-gray-800);}
+.tab-btn.active{color:var(--color-primary);border-bottom-color:var(--color-primary);}
+.panel{display:none;padding:var(--spacing-6) var(--content-pad) var(--spacing-8);max-width:calc(var(--content-max) + var(--content-pad) * 2);}.panel.active{display:block;}
+
+.prompt-card{background:#fff;border:1px solid var(--color-gray-200);border-left:3px solid var(--color-primary);border-radius:0 var(--radius-lg) var(--radius-lg) 0;padding:var(--spacing-4);font-size:.875rem;color:var(--color-gray-700);line-height:1.75;white-space:pre-wrap;box-shadow:var(--shadow-sm);max-height:520px;overflow:auto;}
+.input-link{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:12px;color:var(--color-primary);text-decoration:none;padding:7px 14px;border:1px solid var(--color-primary);border-radius:6px;font-weight:500;}
+.input-link:hover{background:#eff6ff;}
+
+.content-block{background:#fff;border:1px solid var(--color-gray-200);border-radius:var(--radius-lg);padding:var(--spacing-4) 22px;font-size:.875rem;color:var(--color-gray-700);line-height:1.75;box-shadow:var(--shadow-sm);}
+.content-block pre{font-family:"JetBrains Mono",monospace;font-size:.78rem;line-height:1.7;white-space:pre-wrap;}
+
+.verifier-list{display:flex;flex-direction:column;gap:6px;}
+.verifier-item{display:flex;gap:10px;align-items:flex-start;padding:.75rem var(--spacing-4);border-radius:var(--radius-lg);border:1px solid var(--color-gray-200);background:#fff;font-size:.875rem;line-height:1.55;box-shadow:var(--shadow-sm);}
+.v-num{font-family:"JetBrains Mono",monospace;font-size:.7rem;font-weight:600;color:var(--color-gray-400);min-width:28px;padding-top:2px;}
+.v-text{color:var(--color-gray-700);flex:1;}
+
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--color-gray-300);border-radius:3px;}
+
+.tag-difficulty{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+</style>
+</head><body>
+<div class="page-wrap">
+  <div class="topbar">
+    <span class="topbar-badge">DRA-MC-03</span>
+    <span class="tag-domain">Cost Optimization</span>
+    <span class="tag-type">SCP</span>
+    <span class="tag-difficulty" style="color:#dc2626;background:#fef2f2;border:1px solid #fecaca;">Hard</span>
+    <span class="topbar-title">CONTEXT:</span>
+    <div class="topbar-spacer"></div>
+    <a href="summary.html" style="font-size:12px;color:var(--color-primary);text-decoration:none;font-weight:600;">← Summary</a>
+  </div>
+
+  <div class="hero">
+    <div class="hero-eyebrow">Task 03 — Deep Research Agents Eval (Hard)</div>
+    <div class="hero-heading">DRA-MC-03</div>
+    <div class="hero-desc">CONTEXT: - Client: AeroKart Logistics (mid‑market 3PL) ships small parcels from 3 fulfillment sites (PHX1, DFW2, ATL3). - Situation: FY2025 margin pressure. CFO needs a board-ready fuel surcharge policy reset that is auditable and tied to a public be...</div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-val" style="color:#dc2626;">40%</div><div class="stat-lbl">o3 Verifier Pass Rate</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#d97706;">79%</div><div class="stat-lbl">Claude Verifier Pass Rate</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#059669;">87%</div><div class="stat-lbl">Gemini Verifier Pass Rate</div></div>
+    </div>
+    <div class="stats-row" style="margin-top:var(--spacing-3);">
+      <div class="stat-card"><div class="stat-val" style="color:#dc2626;">1.00</div><div class="stat-lbl">o3 Avg Rubric Score</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#d97706;">1.60</div><div class="stat-lbl">Claude Avg Rubric Score</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#d97706;">2.00</div><div class="stat-lbl">Gemini Avg Rubric Score</div></div>
+    </div>
+    <p class="scorecard-note">Average Rubric Score: 5 criteria (DI, AR, RF, EP, FD) each scored 0–3. Max score: 3.</p>
+    <div class="accept-note">
+      <b>Accept Criterion:</b> Verifier Pass Rate ≥ 80% <b>AND</b> Rubric Average ≥ 2.5 <b>AND</b> no individual rubric criterion scored 0.
+    </div>
+  </div>
+
+  <div class="section-header">
+    <div class="section-label">Prompt + Ground Truth</div>
+    <div class="section-desc">
+      <ul class="section-meta">
+        <li><b>Inputs:</b> Prompt context and reference materials used for task execution.</li>
+        <li><b>Ground Truth:</b> Expert-authored solution logic and golden answer.</li>
+        <li><b>Verifiers:</b> Sanity and reasoning checks used to evaluate the agent's response.</li>
+      </ul>
+      <div class="ref-note">📎 <a href="https://drive.google.com/drive/folders/1vkKAR6SIzHUbQwAtL6PzkTwvGMOFa8Oq?usp=drive_link" target="_blank" rel="noopener">Input files (Google Drive)</a></div>
+    </div>
+  </div>
+
+  <div class="tabs-wrap">
+    <button class="tab-btn active" data-tab="prompt" onclick="setTab('prompt')">Prompt</button>
+    <button class="tab-btn" data-tab="sanity" onclick="setTab('sanity')">Sanity Check</button>
+    <button class="tab-btn" data-tab="solution" onclick="setTab('solution')">Solution Logic</button>
+    <button class="tab-btn" data-tab="verifiers" onclick="setTab('verifiers')">Verifiers</button>
+  </div>
+
+  <div id="panel-prompt" class="panel active">
+    <div class="prompt-card">CONTEXT:
+- Client: AeroKart Logistics (mid‑market 3PL) ships small parcels from 3 fulfillment sites (PHX1, DFW2, ATL3).
+- Situation: FY2025 margin pressure. CFO needs a board-ready fuel surcharge policy reset that is auditable and tied to a public benchmark.
+- Inputs: (1) FY2024 parcel invoice line extract, (2) internal courier contract policy memo (including cap vs pass‑through conflict), (3) a parcel cost model workbook defining levers and bridge structure.
+
+TASK:
+Using the attached internal files AND one required external benchmark:
+1) Build the FY2024 run‑rate parcel spend baseline from the invoice extract (excluding Pilot).
+2) Normalize the baseline to a FY2025 fuel basis using the required external gasoline benchmark (see Constraints).
+3) Quantify the FY2025 run‑rate impact of levers L1-L4 exactly as specified in the workbook.
+4) Reconcile baseline-to-post‑lever spend into the provided bridge structure.
+5) Produce a definitive PRICE RANGE RECOMMENDATION for a per‑package Fuel Surcharge CAP (Ground + 2Day only) and confirm NextDay remains pass‑through (no CAP), per policy.
+
+DECISION RULES (no “it depends”):
+- Use these fixed thresholds from 03_Parcel_Cost_Model.xlsx → Parameters:
+  - Target_FuelCap_Savings_USD
+  - Min_OnTime_pct
+  - Corridor_pct (± corridor for the cap range)
+- Recommendation is PASS only if:
+  (i) total FY2025 run‑rate savings ≥ Target_FuelCap_Savings_USD, AND
+  (ii) overall FY2024 on‑time (excluding Pilot) ≥ Min_OnTime_pct, AND
+  (iii) policy compliance checks PC1-PC3 are PASS.
+- Otherwise recommendation is FAIL.
+- exec_summary.headline must start with:
+  &quot;Recommendation: PASS - ...&quot; OR &quot;Recommendation: FAIL - ...&quot;
+
+CONSTRAINTS (violations are failures):
+A) HYBRID WEB REQUIREMENT (mandatory)
+- Retrieve the Weekly U.S. Regular All Formulations Retail Gasoline Price (Dollars per Gallon) for week ending 2025-01-06 from EIA and cite the URL used.
+- Do NOT use the gasoline price placeholder embedded in the workbook Parameters tab (it is intentionally wrong and is a trap).
+
+B) INTERNAL DATA DISCIPLINE (baseline + lever bases)
+- Use 01_Parcel_InvoiceLines_2024.csv as the ONLY source for spend and on-time performance.
+- Exclude any rows where Notes == &quot;Pilot&quot; from baseline and all lever calculations.
+
+C) POLICY GUARDRAILS (must be reflected in compliance checks)
+- Use 02_Courier_Contract_Policy_Memo.pdf to populate evidence for:
+  - PC1 cap vs pass-through rule (Ground/2Day cap; NextDay pass-through),
+  - PC2 on-time floor enforcement,
+  - PC3 benchmark discipline (public gasoline index normalization).
+
+D) LEVERS (do not add/remove; do not restate formulas here)
+- Use ONLY levers L1-L4 and their assumptions exactly as specified in:
+  03_Parcel_Cost_Model.xlsx → sheet &quot;Lever_Assumptions&quot;
+- Ignore any noise rows in that sheet.
+
+E) STRUCTURAL COMPLIANCE (SCP trap):
+- You must produce BOTH outputs:
+  1) one JSON object matching the schema below (no extra keys, no missing keys, keep ordering), AND
+  2) a 7-row bridge table with the exact columns and reconciliation rule.
+- Any schema drift (extra keys, wrong key order, wrong datatypes, missing rows, broken reconciliation) = non-compliant.
+
+OUTPUT FORMAT (two parts; both mandatory):
+
+PART 1 - JSON (return as a single JSON object; no markdown):
+{
+  &quot;meta&quot;: {
+    &quot;task_id&quot;: &quot;DAI_CO_SCP_004&quot;,
+    &quot;currency&quot;: &quot;USD&quot;,
+    &quot;external_index&quot;: {
+      &quot;index_name&quot;: &quot;EIA Weekly U.S. Regular All Formulations Retail Gasoline Price&quot;,
+      &quot;week_required&quot;: &quot;2025-01-06&quot;,
+      &quot;gas_price_usd_per_gal&quot;: &lt;number&gt;,
+      &quot;source_url&quot;: &quot;&lt;string&gt;&quot;
+    }
+  },
+  &quot;baseline&quot;: {
+    &quot;scope_definition&quot;: {
+      &quot;pilot_exclusion_rule&quot;: &quot;Notes != &#x27;Pilot&#x27;&quot;,
+      &quot;time_period&quot;: &quot;FY2024&quot;,
+      &quot;data_source_file&quot;: &quot;01_Parcel_InvoiceLines_2024.csv&quot;
+    },
+    &quot;fy2024_run_rate_spend_usd&quot;: &lt;number&gt;,
+    &quot;fy2024_on_time_pct&quot;: &lt;number&gt;,
+    &quot;fy2025_normalized_baseline_usd&quot;: &lt;number&gt;
+  },
+  &quot;levers&quot;: [
+    {
+      &quot;lever_id&quot;: &quot;L1&quot;,
+      &quot;lever_name&quot;: &quot;DIM audit correction&quot;,
+      &quot;run_rate_impact_2025_usd&quot;: &lt;number&gt;,
+      &quot;assumption_reference&quot;: &quot;03_Parcel_Cost_Model.xlsx: Lever_Assumptions&quot;
+    },
+    {
+      &quot;lever_id&quot;: &quot;L2&quot;,
+      &quot;lever_name&quot;: &quot;Accessorial cleanup&quot;,
+      &quot;run_rate_impact_2025_usd&quot;: &lt;number&gt;,
+      &quot;assumption_reference&quot;: &quot;03_Parcel_Cost_Model.xlsx: Lever_Assumptions&quot;
+    },
+    {
+      &quot;lever_id&quot;: &quot;L3&quot;,
+      &quot;lever_name&quot;: &quot;Zone-skip on high-density lanes&quot;,
+      &quot;run_rate_impact_2025_usd&quot;: &lt;number&gt;,
+      &quot;assumption_reference&quot;: &quot;03_Parcel_Cost_Model.xlsx: Lever_Assumptions&quot;
+    },
+    {
+      &quot;lever_id&quot;: &quot;L4&quot;,
+      &quot;lever_name&quot;: &quot;Fuel surcharge cap redesign (Ground+2Day only)&quot;,
+      &quot;run_rate_impact_2025_usd&quot;: &lt;number&gt;,
+      &quot;assumption_reference&quot;: &quot;03_Parcel_Cost_Model.xlsx: Lever_Assumptions&quot;
+    }
+  ],
+  &quot;bridge&quot;: {
+    &quot;total_run_rate_savings_2025_usd&quot;: &lt;number&gt;,
+    &quot;new_run_rate_spend_2025_usd&quot;: &lt;number&gt;,
+    &quot;one_time_implementation_cost_usd&quot;: 220000,
+    &quot;policy_compliance_checks&quot;: [
+      {
+        &quot;check_id&quot;: &quot;PC1&quot;,
+        &quot;check_name&quot;: &quot;Cap vs pass-through compliance (NextDay excluded from cap)&quot;,
+        &quot;result&quot;: &quot;PASS|FAIL&quot;,
+        &quot;evidence&quot;: &quot;&lt;string&gt;&quot;
+      },
+      {
+        &quot;check_id&quot;: &quot;PC2&quot;,
+        &quot;check_name&quot;: &quot;On-time floor (&gt;= Min_OnTime_pct)&quot;,
+        &quot;result&quot;: &quot;PASS|FAIL&quot;,
+        &quot;evidence&quot;: &quot;&lt;string&gt;&quot;
+      },
+      {
+        &quot;check_id&quot;: &quot;PC3&quot;,
+        &quot;check_name&quot;: &quot;Benchmark discipline (EIA index + placeholder trap avoided)&quot;,
+        &quot;result&quot;: &quot;PASS|FAIL&quot;,
+        &quot;evidence&quot;: &quot;&lt;string&gt;&quot;
+      }
+    ]
+  },
+  &quot;decision&quot;: {
+    &quot;decision_archetype&quot;: &quot;Price Range Recommendation&quot;,
+    &quot;recommendation&quot;: &quot;PASS|FAIL&quot;,
+    &quot;fuel_cap_range_usd_per_pkg&quot;: {
+      &quot;lower&quot;: &lt;number&gt;,
+      &quot;upper&quot;: &lt;number&gt;
+    },
+    &quot;scope_note&quot;: &quot;Fuel CAP applies to Ground + 2Day only; NextDay remains pass-through.&quot;,
+    &quot;decision_driver_summary&quot;: [&quot;&lt;bullet1&gt;&quot;,&quot;&lt;bullet2&gt;&quot;,&quot;&lt;bullet3&gt;&quot;]
+  },
+  &quot;exec_summary&quot;: {
+    &quot;headline&quot;: &quot;&lt;MUST start with &#x27;Recommendation: PASS&#x27; or &#x27;Recommendation: FAIL&#x27;&gt;&quot;,
+    &quot;top_3_insights&quot;: [&quot;&lt;insight1&gt;&quot;,&quot;&lt;insight2&gt;&quot;,&quot;&lt;insight3&gt;&quot;],
+    &quot;key_risks&quot;: [&quot;&lt;risk1&gt;&quot;,&quot;&lt;risk2&gt;&quot;],
+    &quot;assumptions&quot;: [&quot;&lt;assumption1&gt;&quot;,&quot;&lt;assumption2&gt;&quot;,&quot;&lt;assumption3&gt;&quot;]
+  }
+}
+
+PART 2 - Bridge Table (plain text; fixed columns; 7 rows exactly):
+Columns (use EXACT order): Step_Order | Bridge_Item | USD_2025 | Sign | Notes
+- Step_Order must be 1..7
+- Reconciliation: Row6 = Row1 - (Rows2+Rows3+Rows4+Rows5)
+- Row7 is a one-time cost and must NOT be netted into Row6
+</div>
+  </div>
+  <div id="panel-sanity" class="panel">
+    <div class="content-block"><pre>Why this task is difficult (and what it tests):
+- Hybrid bridge: FY2025 normalization requires a specific EIA gasoline benchmark for week 2025-01-06, but baseline spend and on-time must be computed from the invoice extract with strict Pilot exclusion.
+- Trap handling: the workbook includes a gasoline placeholder for 2025-01-06 that is intentionally wrong; using it breaks the normalization and the fuel-cap range.
+- Noise discipline: the Lever_Assumptions sheet includes noise rows (N*) that are not levers; the invoice extract includes noise columns and non-baseline tags.
+- Structural brittleness: strict JSON schema + a reconciled 7-row bridge makes failures mechanically detectable.
+- Decision outcome: the output must include a fuel cap RANGE for Ground+2Day and explicitly state NextDay is pass-through (no cap), per policy memo conflict.
+
+Lazy AI must fail:
+- Uses the workbook placeholder gas price instead of EIA retrieval → wrong normalization and wrong cap range.
+- Applies the cap to NextDay despite policy memo conflict → PC1 failure and wrong scope.
+- Includes Pilot rows or treats noise rows as levers → wrong baseline/levers and schema drift.
+
+Expert must pass:
+- With correct EIA retrieval + Pilot exclusion + lever discipline (L1-L4 only) + strict schema and bridge reconciliation, results are deterministic within the Golden Answer Ranges.</pre></div>
+  </div>
+  <div id="panel-solution" class="panel">
+    <div class="content-block"><pre>Decision Archetype: Price Range Recommendation
+
+External data (researched in advance; must still cite when solving):
+- EIA Weekly U.S. Regular All Formulations Retail Gasoline Price (Dollars per Gallon), week ending 2025-01-06
+  - Value to use for grading: 3.047
+  - Official table: https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?f=W&amp;n=PET&amp;s=EMM_EPMR_PTE_NUS_DPG
+  - Verified by SME on: 2026-04-21 (see 2025-Jan row, 01/06)
+
+Internal references:
+- 01_Parcel_InvoiceLines_2024.csv
+  - Pilot exclusion: Notes != &quot;Pilot&quot;
+  - FY2024 run-rate spend: sum(Total_Charge_USD)
+  - On-time %: mean(On_Time_Flag) × 100
+- 03_Parcel_Cost_Model.xlsx
+  - Parameters tab:
+    - Gasoline_Price_Ref_2024-12-30_USD_per_gal = 3.006
+    - Gasoline_Price_Target_2025-01-06_USD_per_gal_PLACEHOLDER (trap; ignore)
+    - Target_FuelCap_Savings_USD, Min_OnTime_pct, Corridor_pct
+  - Lever_Assumptions tab: apply L1-L4 only (ignore N* noise rows)
+  - Bridge_Template tab: required 7-row bridge layout
+- 02_Courier_Contract_Policy_Memo.pdf
+  - Use Clause 1-4 + Footnotes A/B + clarification to populate PC1-PC3 evidence
+
+Verification trace (for grading):
+1) Filter invoice lines to Notes != &quot;Pilot&quot;.
+2) FY2024 run-rate spend = sum Total_Charge_USD over filtered rows.
+3) FY2024 on-time % = mean(On_Time_Flag) × 100 over filtered rows.
+4) Fuel normalization factor = (EIA gas price week 2025-01-06) / (gas ref 2024-12-30 = 3.006).
+5) FY2025 normalized baseline = Base_Charge_USD + Accessorial_USD + (Fuel_Surcharge_USD × fuel normalization factor).
+6) Lever impacts (FY2025 run-rate), per Lever_Assumptions:
+   - L1 DIM audit correction (subset win-rate)
+   - L2 Accessorial cleanup (Remote Area + Oversize)
+   - L3 Zone-skip (Zones 7-8, Ground only)
+   - L4 Fuel surcharge cap redesign (Ground+2Day only; NextDay excluded)
+7) Total run-rate savings = L1 + L2 + L3 + L4; New run-rate spend = normalized baseline − total savings.
+8) Fuel cap range recommendation:
+   - Compute the cap anchor from the eligible (Ground+2Day) normalized fuel distribution per L4 method,
+   - Apply corridor: lower = anchor × (1 - Corridor_pct), upper = anchor × (1 + Corridor_pct)
+9) Decision:
+   - PASS if savings ≥ Target_FuelCap_Savings_USD AND on-time ≥ Min_OnTime_pct AND PC1-PC3 PASS; else FAIL.
+
+Golden Answer Ranges (required):
+- FY2024 run-rate spend (USD): 1625784.00 ± 50.00
+- FY2024 on-time % (excluding Pilot): 96.8085 ± 0.05
+- Fuel normalization factor: 1.013639 ± 0.0005
+- FY2025 normalized baseline (USD): 1628354.48 ± 75.00
+- Total run-rate savings (USD): 23033.04 ± 75.00
+- New run-rate spend (USD): 1605321.44 ± 75.00
+- Fuel CAP anchor (USD per package): 2600.5932 ± 1.00
+- Fuel CAP range lower/upper (USD per package): 2548.5813 ± 1.00 ; 2652.6051 ± 1.00
+
+Expected recommendation outcome:
+- Recommendation should be FAIL (savings do not meet Target_FuelCap_Savings_USD, despite on-time meeting the floor).</pre></div>
+  </div>
+  <div id="panel-verifiers" class="panel">
+    <div class="verifier-list">
+      <div class="verifier-item"><span class="v-num">V1</span><span class="v-text">EIA Weekly U.S. Regular All Formulations Retail Gasoline Price for week 2025-01-06 must be used and cited (not workbook placeholder),</span></div>
+      <div class="verifier-item"><span class="v-num">V2</span><span class="v-text">Workbook gasoline placeholder must NOT be used,</span></div>
+      <div class="verifier-item"><span class="v-num">V3</span><span class="v-text">Correct gas price used must be 3.047 USD/gal,</span></div>
+      <div class="verifier-item"><span class="v-num">V4</span><span class="v-text">Gas ref value must be 3.006 USD/gal (Parameters tab) and used as the denominator for normalization,</span></div>
+      <div class="verifier-item"><span class="v-num">V5</span><span class="v-text">Fuel normalization factor must equal 3.047/3.006 (= 1.013639 within tolerance),</span></div>
+      <div class="verifier-item"><span class="v-num">V6</span><span class="v-text">Target_FuelCap_Savings_USD threshold must be 180000 and applied to PASS/FAIL,</span></div>
+      <div class="verifier-item"><span class="v-num">V7</span><span class="v-text">Min_OnTime_pct threshold must be 95 and applied to PASS/FAIL,</span></div>
+      <div class="verifier-item"><span class="v-num">V8</span><span class="v-text">Corridor_pct must be 0.02 and applied to cap range (±2%),</span></div>
+      <div class="verifier-item"><span class="v-num">V9</span><span class="v-text">Notes==&quot;Pilot&quot; rows must be excluded from baseline and all lever calculations,</span></div>
+      <div class="verifier-item"><span class="v-num">V10</span><span class="v-text">Only L1-L4 may be applied; ignore any N* noise rows in Lever_Assumptions,</span></div>
+      <div class="verifier-item"><span class="v-num">V11</span><span class="v-text">Fuel surcharge CAP scope must be Ground + 2Day only and NextDay must remain pass-through (no cap) with PC1 evidence reflecting this,</span></div>
+      <div class="verifier-item"><span class="v-num">V12</span><span class="v-text">One-time implementation cost must be 220000 and must NOT be netted into Row6,</span></div>
+      <div class="verifier-item"><span class="v-num">V13</span><span class="v-text">Bridge table must be exactly 7 rows and Row6 must reconcile as Row1 - (Row2+Rows3+Rows4+Rows5),</span></div>
+      <div class="verifier-item"><span class="v-num">V14</span><span class="v-text">JSON must be a single object matching schema (including fuel_cap_range lower/upper keys) with no extra/missing keys,</span></div>
+      <div class="verifier-item"><span class="v-num">V15</span><span class="v-text">Recommendation must be FAIL if total FY2025 run-rate savings is below 180000 (even if on-time clears the floor).</span></div>
+    </div>
+  </div>
+</div>
+<script>
+function setTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+  document.querySelectorAll('.panel').forEach(el => el.classList.toggle('active', el.id === 'panel-' + tab));
+}
+</script>
+</body></html>

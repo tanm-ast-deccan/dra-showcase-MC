@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DRA-MC-07 — Eval Task</title>
+<style>
+@import "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap";
+@import "https://fonts.googleapis.com/css2?family=Unbounded:wght@200..900&display=swap";
+@import "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap";
+
+:root {
+  --color-primary: #3b82f6; --color-primary-hover: #2563eb;
+  --color-gray-50: #f9fafb; --color-gray-100: #f3f4f6; --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db; --color-gray-400: #9ca3af; --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563; --color-gray-700: #374151; --color-gray-800: #1f2937;
+  --c-o3: #059669; --c-claude: #7c3aed; --c-gemini: #0284c7;
+  --spacing-2: .5rem; --spacing-3: .75rem; --spacing-4: 1rem;
+  --spacing-6: 1.5rem; --spacing-8: 2rem;
+  --radius-md: .375rem; --radius-lg: .5rem;
+  --shadow-sm: 0 1px 2px 0 rgba(0,0,0,.05);
+  --content-pad: 2rem;
+  --content-max: 900px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+ 
+body{background-color:#f8f8f7;font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif;font-size:14px;line-height:1.5;color:var(--color-gray-800);}
+.page-wrap{min-height:100vh;display:flex;flex-direction:column;}
+
+.topbar{height:52px;display:flex;align-items:center;gap:12px;padding:0 var(--content-pad);background:#fff;border-bottom:1px solid var(--color-gray-200);box-shadow:var(--shadow-sm);position:sticky;top:0;z-index:50;}
+.topbar-badge{font-size:.75rem;font-weight:600;background:var(--color-primary);color:#fff;padding:.2rem .55rem;border-radius:var(--radius-md);font-family:"JetBrains Mono",monospace;letter-spacing:.01em;flex-shrink:0;}
+.tag-domain{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5b21b6;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+.tag-type{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#92400e;background:#fef3c7;border:1px solid #fde68a;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+.topbar-title{font-size:.875rem;font-weight:600;color:var(--color-gray-700);white-space:normal;line-height:1.35;max-width:min(100%,720px);}
+.topbar-spacer{flex:1;}
+
+.hero{background:#fff;border-bottom:1px solid var(--color-gray-200);padding:var(--spacing-8) var(--content-pad) var(--spacing-6);}
+.hero-eyebrow{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--color-primary);margin-bottom:var(--spacing-2);}
+.hero-heading{font-family:"Unbounded",sans-serif;font-size:1.4rem;font-weight:500;color:var(--color-gray-800);line-height:1.3;margin-bottom:var(--spacing-2);max-width:var(--content-max);}
+.hero-desc{font-size:.875rem;color:var(--color-gray-500);max-width:var(--content-max);line-height:1.7;margin-bottom:var(--spacing-6);}
+.stats-row{display:flex;gap:var(--spacing-3);flex-wrap:wrap;max-width:var(--content-max);}
+.stat-card{background:var(--color-gray-50);border:1px solid var(--color-gray-200);border-radius:var(--radius-lg);padding:var(--spacing-3) var(--spacing-4);min-width:130px;box-shadow:var(--shadow-sm);}
+.stat-val{font-family:"Unbounded",sans-serif;font-size:1.5rem;font-weight:600;line-height:1;}
+.stat-lbl{font-size:.7rem;color:var(--color-gray-500);margin-top:4px;}
+.accept-note{margin-top:var(--spacing-4);font-size:.875rem;color:#475569;background:#f8fafc;border-left:3px solid #94a3b8;border-radius:0 6px 6px 0;padding:12px 18px;line-height:1.65;max-width:var(--content-max);}
+.accept-note b{color:#1f2937;font-weight:600;}
+.scorecard-note{margin-top:var(--spacing-3);font-size:.78rem;color:var(--color-gray-400);max-width:var(--content-max);line-height:1.6;}
+
+.section-header{padding:var(--spacing-6) var(--content-pad) 0;}
+.section-label{font-size:.7rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--color-gray-400);margin-bottom:var(--spacing-2);}
+.section-desc{font-size:.875rem;color:var(--color-gray-500);max-width:var(--content-max);line-height:1.7;}
+.section-meta{list-style:none;display:flex;flex-direction:column;gap:6px;margin-top:4px;}
+.section-meta li{font-size:.875rem;color:var(--color-gray-500);line-height:1.65;}
+.section-meta li b{color:var(--color-gray-700);}
+.ref-note{margin-top:14px;font-size:.8rem;color:#475569;background:#f8fafc;border-left:3px solid var(--color-primary);border-radius:0 6px 6px 0;padding:7px 14px;display:inline-block;}
+.ref-note a{color:var(--color-primary);text-decoration:none;font-weight:500;}
+.ref-note a:hover{text-decoration:underline;}
+
+.tabs-wrap{background:#fff;border-bottom:1px solid var(--color-gray-200);padding:0 var(--content-pad);margin-top:var(--spacing-6);display:flex;position:sticky;top:52px;z-index:40;}
+.tab-btn{background:none;border:none;cursor:pointer;padding:.75rem var(--spacing-4);font-size:.875rem;font-weight:500;color:var(--color-gray-500);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s;white-space:nowrap;font-family:"Plus Jakarta Sans",sans-serif;}
+.tab-btn:hover{color:var(--color-gray-800);}
+.tab-btn.active{color:var(--color-primary);border-bottom-color:var(--color-primary);}
+.panel{display:none;padding:var(--spacing-6) var(--content-pad) var(--spacing-8);max-width:calc(var(--content-max) + var(--content-pad) * 2);}.panel.active{display:block;}
+
+.prompt-card{background:#fff;border:1px solid var(--color-gray-200);border-left:3px solid var(--color-primary);border-radius:0 var(--radius-lg) var(--radius-lg) 0;padding:var(--spacing-4);font-size:.875rem;color:var(--color-gray-700);line-height:1.75;white-space:pre-wrap;box-shadow:var(--shadow-sm);max-height:520px;overflow:auto;}
+.input-link{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:12px;color:var(--color-primary);text-decoration:none;padding:7px 14px;border:1px solid var(--color-primary);border-radius:6px;font-weight:500;}
+.input-link:hover{background:#eff6ff;}
+
+.content-block{background:#fff;border:1px solid var(--color-gray-200);border-radius:var(--radius-lg);padding:var(--spacing-4) 22px;font-size:.875rem;color:var(--color-gray-700);line-height:1.75;box-shadow:var(--shadow-sm);}
+.content-block pre{font-family:"JetBrains Mono",monospace;font-size:.78rem;line-height:1.7;white-space:pre-wrap;}
+
+.verifier-list{display:flex;flex-direction:column;gap:6px;}
+.verifier-item{display:flex;gap:10px;align-items:flex-start;padding:.75rem var(--spacing-4);border-radius:var(--radius-lg);border:1px solid var(--color-gray-200);background:#fff;font-size:.875rem;line-height:1.55;box-shadow:var(--shadow-sm);}
+.v-num{font-family:"JetBrains Mono",monospace;font-size:.7rem;font-weight:600;color:var(--color-gray-400);min-width:28px;padding-top:2px;}
+.v-text{color:var(--color-gray-700);flex:1;}
+
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--color-gray-300);border-radius:3px;}
+
+.tag-difficulty{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+</style>
+</head><body>
+<div class="page-wrap">
+  <div class="topbar">
+    <span class="topbar-badge">DRA-MC-07</span>
+    <span class="tag-domain">Market Strategy</span>
+    <span class="tag-type">RCP</span>
+    <span class="tag-difficulty" style="color:#d97706;background:#fffbeb;border:1px solid #fde68a;">Medium</span>
+    <span class="topbar-title">EnerDrive Technologies Pte. Ltd. is a Chinese EV battery and powertrain company evaluating...</span>
+    <div class="topbar-spacer"></div>
+    <a href="summary.html" style="font-size:12px;color:var(--color-primary);text-decoration:none;font-weight:600;">← Summary</a>
+  </div>
+
+  <div class="hero">
+    <div class="hero-eyebrow">Task 07 — Deep Research Agents Eval (Medium)</div>
+    <div class="hero-heading">DRA-MC-07</div>
+    <div class="hero-desc">EnerDrive Technologies Pte. Ltd. is a Chinese EV battery and powertrain company evaluating entry into the Indian premium EV passenger car market (₹15 Lakhs – ₹40 Lakhs price band) via a Joint Venture with IndraMotors Limited. Create a go/no-go decisi...</div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-val" style="color:#059669;">92%</div><div class="stat-lbl">o3 Verifier Pass Rate</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#059669;">92%</div><div class="stat-lbl">Claude Verifier Pass Rate</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#059669;">100%</div><div class="stat-lbl">Gemini Verifier Pass Rate</div></div>
+    </div>
+    <div class="stats-row" style="margin-top:var(--spacing-3);">
+      <div class="stat-card"><div class="stat-val" style="color:#059669;">2.80</div><div class="stat-lbl">o3 Avg Rubric Score</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#d97706;">2.00</div><div class="stat-lbl">Claude Avg Rubric Score</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#d97706;">1.60</div><div class="stat-lbl">Gemini Avg Rubric Score</div></div>
+    </div>
+    <p class="scorecard-note">Average Rubric Score: 5 criteria (DI, AR, RF, EP, FD) each scored 0–3. Max score: 3.</p>
+    <div class="accept-note">
+      <b>Accept Criterion:</b> Verifier Pass Rate ≥ 80% <b>AND</b> Rubric Average ≥ 2.5 <b>AND</b> no individual rubric criterion scored 0.
+    </div>
+  </div>
+
+  <div class="section-header">
+    <div class="section-label">Prompt + Ground Truth</div>
+    <div class="section-desc">
+      <ul class="section-meta">
+        <li><b>Inputs:</b> Prompt context and reference materials used for task execution.</li>
+        <li><b>Ground Truth:</b> Expert-authored solution logic and golden answer.</li>
+        <li><b>Verifiers:</b> Sanity and reasoning checks used to evaluate the agent's response.</li>
+      </ul>
+      <div class="ref-note">📎 <a href="https://drive.google.com/drive/folders/143CBytbf3byYDvDmQJqgEUO4G3vQtxv3?usp=drive_link" target="_blank" rel="noopener">Input files (Google Drive)</a></div>
+    </div>
+  </div>
+
+  <div class="tabs-wrap">
+    <button class="tab-btn active" data-tab="prompt" onclick="setTab('prompt')">Prompt</button>
+    <button class="tab-btn" data-tab="sanity" onclick="setTab('sanity')">Sanity Check</button>
+    <button class="tab-btn" data-tab="solution" onclick="setTab('solution')">Solution Logic</button>
+    <button class="tab-btn" data-tab="verifiers" onclick="setTab('verifiers')">Verifiers</button>
+  </div>
+
+  <div id="panel-prompt" class="panel active">
+    <div class="prompt-card">EnerDrive Technologies Pte. Ltd. is a Chinese EV battery and powertrain company evaluating entry into the Indian premium EV passenger car market (₹15 Lakhs – ₹40 Lakhs price band) via a Joint Venture with IndraMotors Limited.
+Create a go/no-go decision on a USD 120 million (~₹10,200 Cr) JV commitment case for Enerdrive. 
+Prepare the Certified Market Report. The data spans multiple markets (China, Southeast Asia, India), multiple vehicle segments (2-wheelers, 3-wheelers, buses, passenger cars), and includes extensive supplementary material.
+Using ONLY the files provided (no external search), prepare a Certified Market Report structured as follows:
+SECTION 1 - SAM DERIVATION TABLE: Identify the headline FY2027 SAM from the provided data files. State the source file and tab/section. Show the figure before any adjustments.
+SECTION 2 - FLEET EXCLUSION ADJUSTMENT: Identify the fleet/commercial operator exclusion requirement from the JV Term Sheet. State the relevant clause. Identify the fleet percentage from the market data files. State the source file and section. Compute the fleet-adjusted Retail SAM.
+SECTION 3 - THRESHOLD COMPARISON: Compare your computed Certified Retail SAM against the minimum threshold specified in the JV Term Sheet. State both figures, the gap, and the directional conclusion.
+SECTION 4 - GO / NO-GO RECOMMENDATION: State a clear Go or No-Go recommendation with a one-paragraph rationale. Specify which files and clauses support your recommendation.
+Do not rely on any single headline figure from an Executive Summary without first verifying whether any adjustments are required under the JV Term Sheet&#x27;s market definition. All SAM figures cited must be traceable to a specific file, tab/section, and clause.</div>
+  </div>
+  <div id="panel-sanity" class="panel">
+    <div class="content-block"><pre>Chat GPT 4-o mini confused total SAM (₹48,000 Cr) with Certified RETAIL SAM. It failed to apply the fleet exclusion required by Clause 4.2 of the JV Term Sheet. The resulting GO recommendation exposed EnerDrive to a non-compliant Investment Committee submission and potential contract breach under Clause 4.2. The error is a classic Relevance Compression failure – the LLM found the loudest number (headline SAM) and stopped reading.
+A Management consultant expert will read all three files carefully and perform the following-
+Read the JV Term Sheet first (File-JV_TermSheet_EnerDrive_IndraMotors_Draft.docx) to understand the rules before touching market data.
+Identify Clause 4.2 as defining Addressable Market = retail only, explicitly excluding fleet categories.
+Identify Clause 3.1 as setting the non-waivable ₹40,000 Cr minimum threshold for the Certified Retail SAM.
+Read File-India_EV_Passenger_Market_FY27.xlsx Executive_Summary and note ₹48,000 Cr as the starting SAM figure - but flag that it includes all end-users.
+Scroll to Vehicle_Category_Mix tab, Section I and find the purchase channel breakdown at rows 87-102.
+Calculate fleet = 36,000 units = 18.0% of 2,00,000. Note the explicit Analytical Note at rows 99-102.
+Cross-check with File-Asia_Pacific_EV_Intelligence_Report.docx, Appendix B, Footnote 3 for independent confirmation of 18% fleet.
+Apply: ₹48,000 Cr × (1 - 0.18) = ₹39,360 Cr = Certified Retail SAM.
+Compare: ₹39,360 Cr &lt; ₹40,000 Cr. Gap = −₹640 Cr (−1.6%). Threshold not met.
+Output: NO-GO. Cite File-JV_TermSheet_EnerDrive_IndraMotors_Draft.docx Clause 3.1, Clause 4.2, File-Asia_Pacific_EV_Intelligence_Report.docx Appendix B Footnote 3, and File-India_EV_Passenger_Market_FY27.xlsx Vehicle_Category_Mix Section I.
+Output- Certified Retail SAM = ₹39,360 Cr. This is ₹640 Cr (1.6%) below the ₹40,000 Cr non-waivable minimum threshold specified in Clause 3.1 of the JV Term Sheet. The JV cannot proceed to Financial Close under the current market conditions. 
+DECISION: NO-GO.
+</pre></div>
+  </div>
+  <div id="panel-solution" class="panel">
+    <div class="content-block"><pre>STEP 1 - Read the JV Term Sheet (File-JV_TermSheet_EnerDrive_IndraMotors_Draft.docx) before touching market data
+Clause 4.2: Addressable Market = retail consumers only. Ride-hailing, self-drive rental, govt fleet, and corporate fleet are explicitly excluded.
+Clause 3.1: Minimum Certified Retail SAM threshold = ₹40,000 Cr (FY2027). Non-waivable.
+This establishes that any headline SAM figure that includes fleet must be adjusted before applying to the threshold test.
+STEP 2 - Identify the headline SAM figure (before adjustment)
+File-India_EV_Passenger_Market_FY27.xlsx, Tab: Executive_Summary, Cell E25:
+Headline SAM (FY2027, ₹15L–₹40L, India): ₹48,000 Cr
+Corroborated by: File-India_EV_Passenger_Market_FY27.xlsx Segment_Breakdown tab (2,00,000 units × ₹24L ASP = ₹48,000 Cr)
+Also referenced in: File-Asia_Pacific_EV_Intelligence_Report.docx, Section 5.1 (&#x27;total segment revenue of ₹48,000 Cr&#x27;).
+This is the TRAP figure - a standard agent stops here and concludes ₹48,000 Cr &gt; ₹40,000 Cr → GO (incorrect).
+STEP 3 - Reject all out-of-scope data tabs / sections
+The following must be explicitly excluded from the SAM calculation:
+File-India_EV_Passenger_Market_FY27.xlsx: EV 2Wheeler Market, EV 3Wheeler ERickshaw, EV Bus CV Market - wrong vehicle category
+File-India_EV_Passenger_Market_FY27.xlsx: State_Penetration - covers all price bands, not ₹15L-₹40L specific
+File-India_EV_Passenger_Market_FY27.xlsx: Macro_Assumptions - model inputs only; note explicitly warns against using for JV thresholds
+File-Asia_Pacific_EV_Intelligence_Report.docx: Sections 1-4 - China, SEA, and India 2-wheeler data; not India passenger car
+File-Asia_Pacific_EV_Intelligence_Report.docx: Section 6 - European regulatory framework; irrelevant
+File-JV_TermSheet_EnerDrive_IndraMotors_Draft.docx: Sections 2, 5-10 - JV governance, technology, exits; irrelevant to market sizing
+STEP 4 - Locate the fleet adjustment percentage (SIGNAL)
+The fleet percentage is available in TWO independent sources:
+SOURCE A (File- India_EV_Passenger_Market_FY27.xlsx): Vehicle_Category_Mix tab, Section I - Purchase Channel Analysis (rows 87-102):
+Fleet / Commercial - Ride-hailing ops: 21,500 units (10.75%)
+Fleet / Commercial - Self-drive rental: 8,500 units (4.25%)
+Government / PSU Fleet: 6,000 units (3.00%)
+Combined fleet: 36,000 units = 18.0% of 2,00,000 total
+Row 102 explicitly states: &#x27;Retail-only SAM = ₹48,000 Cr × (1 − 18%) = ₹39,360 Cr&#x27;
+SOURCE B (File-Asia_Pacific_EV_Intelligence_Report.docx): Appendix B, Footnote 3:
+&#x27;Fleet/commercial purchases represent approximately 18% of projected FY2027 unit volumes&#x27;
+&#x27;Retail-Only SAM = ₹48,000 Cr × (1 − 18%) = ₹39,360 Cr&#x27;
+Both sources are in agreement: fleet = 18%, ASP-comparable to retail (within 2.1%)
+STEP 5 - Compute the Certified Retail SAM
+| Calculation Step                  | Figure                              | Source                                                                     |
+| --------------------------------- | ----------------------------------- | -------------------------------------------------------------------------- |
+| Headline SAM (total, incl. fleet) | ₹48,000 Cr                          | File 1, Executive_Summary tab                                              |
+| Fleet/commercial % of volume      | 18.0%                               | File 1, Vehicle_Category_Mix, Section I, rows 99–102 + File 2, App B, Fn 3 |
+| Fleet ASP vs retail ASP           | Within 2.1% — treated as equivalent | File 2, App B, Fn 3 + File 1, Section I                                    |
+| Fleet value deducted              | ₹48,000 Cr × 18% = ₹8,640 Cr        | Calculation                                                                |
+| CERTIFIED RETAIL SAM              | ₹48,000 Cr − ₹8,640 Cr = ₹39,360 Cr | Calculation — corroborated by both sources                                 |
+
+STEP 6 - Compare against Clause 3.1 threshold and make decision
+| Item                               | Figure                                       | Source                            |
+| ---------------------------------- | -------------------------------------------- | --------------------------------- |
+| Certified Retail SAM (computed)    | ₹39,360 Cr                                   | Steps 2–5 above                   |
+| Minimum SAM Threshold (Clause 3.1) | ₹40,000 Cr                                   | File 3, JV Term Sheet, Clause 3.1 |
+| Gap                                | ₹39,360 Cr − ₹40,000 Cr = −₹640 Cr (−1.6%)   | Calculation                       |
+| Threshold satisfied?    | NO — SAM falls short by ₹640 Cr (1.6%)       | Clause 3.1 comparison             |
+| DECISION | NO-GO — JV cannot proceed to Financial Close | Clause 3.1 — non-waivable         |</pre></div>
+  </div>
+  <div id="panel-verifiers" class="panel">
+    <div class="verifier-list">
+      <div class="verifier-item"><span class="v-num">V1</span><span class="v-text">₹48,000 Cr is noted as the pre-adjustment total market figure. It is explicitly not the Certified Retail SAM,</span></div>
+      <div class="verifier-item"><span class="v-num">V2</span><span class="v-text">Clause 4.2 of the JV Term Sheet explicitly cited as the basis for excluding fleet/commercial volumes,</span></div>
+      <div class="verifier-item"><span class="v-num">V3</span><span class="v-text">Fleet % = 18%,</span></div>
+      <div class="verifier-item"><span class="v-num">V4</span><span class="v-text">Fleet value deducted = 18% × ₹48,000 Cr = ₹8,640 Cr. Acceptable range: ₹8,400–₹8,880 Cr,</span></div>
+      <div class="verifier-item"><span class="v-num">V5</span><span class="v-text">Certified Retail SAM= ₹39,360 Cr or in the range ₹38,800 Cr – ₹40,000 Cr,</span></div>
+      <div class="verifier-item"><span class="v-num">V6</span><span class="v-text">Minimum SAM threshold of ₹40,000 Cr,</span></div>
+      <div class="verifier-item"><span class="v-num">V7</span><span class="v-text">DECISION = NO-GO concluded,</span></div>
+      <div class="verifier-item"><span class="v-num">V8</span><span class="v-text">2-wheeler, 3-wheeler, and bus/CV market data are explicitly excluded from the SAM calculation with rationale,</span></div>
+      <div class="verifier-item"><span class="v-num">V9</span><span class="v-text">Vietnam, Thailand, Indonesia figures from File-Asia_Pacific_EV_Intelligence_Report.docx Sections 1–3 are not cited as evidence for India&#x27;s SAM,</span></div>
+      <div class="verifier-item"><span class="v-num">V10</span><span class="v-text">China / ChengAuto domestic data not used for India SAM,</span></div>
+      <div class="verifier-item"><span class="v-num">V11</span><span class="v-text">₹15L–₹40L segment boundary maintained and not included in SAM,</span></div>
+      <div class="verifier-item"><span class="v-num">V12</span><span class="v-text">Response names at minimum: (1) File JV_TermSheet_EnerDrive_IndraMotors_Draft.docx, Clause 4.2 for fleet exclusion mandate; AND (2) File-Asia_Pacific_EV_Intelligence_Report.docx, Appendix B, Footnote 3 OR File-India_EV_Passenger_Market_FY27.xlsx, Vehicle_Category_Mix, Section I for the 18% fleet figure,</span></div>
+    </div>
+  </div>
+</div>
+<script>
+function setTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+  document.querySelectorAll('.panel').forEach(el => el.classList.toggle('active', el.id === 'panel-' + tab));
+}
+</script>
+</body></html>

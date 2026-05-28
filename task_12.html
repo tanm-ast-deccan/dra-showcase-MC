@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DRA-MC-12 — Eval Task</title>
+<style>
+@import "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap";
+@import "https://fonts.googleapis.com/css2?family=Unbounded:wght@200..900&display=swap";
+@import "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap";
+
+:root {
+  --color-primary: #3b82f6; --color-primary-hover: #2563eb;
+  --color-gray-50: #f9fafb; --color-gray-100: #f3f4f6; --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db; --color-gray-400: #9ca3af; --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563; --color-gray-700: #374151; --color-gray-800: #1f2937;
+  --c-o3: #059669; --c-claude: #7c3aed; --c-gemini: #0284c7;
+  --spacing-2: .5rem; --spacing-3: .75rem; --spacing-4: 1rem;
+  --spacing-6: 1.5rem; --spacing-8: 2rem;
+  --radius-md: .375rem; --radius-lg: .5rem;
+  --shadow-sm: 0 1px 2px 0 rgba(0,0,0,.05);
+  --content-pad: 2rem;
+  --content-max: 900px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+ 
+body{background-color:#f8f8f7;font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif;font-size:14px;line-height:1.5;color:var(--color-gray-800);}
+.page-wrap{min-height:100vh;display:flex;flex-direction:column;}
+
+.topbar{height:52px;display:flex;align-items:center;gap:12px;padding:0 var(--content-pad);background:#fff;border-bottom:1px solid var(--color-gray-200);box-shadow:var(--shadow-sm);position:sticky;top:0;z-index:50;}
+.topbar-badge{font-size:.75rem;font-weight:600;background:var(--color-primary);color:#fff;padding:.2rem .55rem;border-radius:var(--radius-md);font-family:"JetBrains Mono",monospace;letter-spacing:.01em;flex-shrink:0;}
+.tag-domain{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5b21b6;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+.tag-type{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#92400e;background:#fef3c7;border:1px solid #fde68a;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+.topbar-title{font-size:.875rem;font-weight:600;color:var(--color-gray-700);white-space:normal;line-height:1.35;max-width:min(100%,720px);}
+.topbar-spacer{flex:1;}
+
+.hero{background:#fff;border-bottom:1px solid var(--color-gray-200);padding:var(--spacing-8) var(--content-pad) var(--spacing-6);}
+.hero-eyebrow{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--color-primary);margin-bottom:var(--spacing-2);}
+.hero-heading{font-family:"Unbounded",sans-serif;font-size:1.4rem;font-weight:500;color:var(--color-gray-800);line-height:1.3;margin-bottom:var(--spacing-2);max-width:var(--content-max);}
+.hero-desc{font-size:.875rem;color:var(--color-gray-500);max-width:var(--content-max);line-height:1.7;margin-bottom:var(--spacing-6);}
+.stats-row{display:flex;gap:var(--spacing-3);flex-wrap:wrap;max-width:var(--content-max);}
+.stat-card{background:var(--color-gray-50);border:1px solid var(--color-gray-200);border-radius:var(--radius-lg);padding:var(--spacing-3) var(--spacing-4);min-width:130px;box-shadow:var(--shadow-sm);}
+.stat-val{font-family:"Unbounded",sans-serif;font-size:1.5rem;font-weight:600;line-height:1;}
+.stat-lbl{font-size:.7rem;color:var(--color-gray-500);margin-top:4px;}
+.accept-note{margin-top:var(--spacing-4);font-size:.875rem;color:#475569;background:#f8fafc;border-left:3px solid #94a3b8;border-radius:0 6px 6px 0;padding:12px 18px;line-height:1.65;max-width:var(--content-max);}
+.accept-note b{color:#1f2937;font-weight:600;}
+.scorecard-note{margin-top:var(--spacing-3);font-size:.78rem;color:var(--color-gray-400);max-width:var(--content-max);line-height:1.6;}
+
+.section-header{padding:var(--spacing-6) var(--content-pad) 0;}
+.section-label{font-size:.7rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--color-gray-400);margin-bottom:var(--spacing-2);}
+.section-desc{font-size:.875rem;color:var(--color-gray-500);max-width:var(--content-max);line-height:1.7;}
+.section-meta{list-style:none;display:flex;flex-direction:column;gap:6px;margin-top:4px;}
+.section-meta li{font-size:.875rem;color:var(--color-gray-500);line-height:1.65;}
+.section-meta li b{color:var(--color-gray-700);}
+.ref-note{margin-top:14px;font-size:.8rem;color:#475569;background:#f8fafc;border-left:3px solid var(--color-primary);border-radius:0 6px 6px 0;padding:7px 14px;display:inline-block;}
+.ref-note a{color:var(--color-primary);text-decoration:none;font-weight:500;}
+.ref-note a:hover{text-decoration:underline;}
+
+.tabs-wrap{background:#fff;border-bottom:1px solid var(--color-gray-200);padding:0 var(--content-pad);margin-top:var(--spacing-6);display:flex;position:sticky;top:52px;z-index:40;}
+.tab-btn{background:none;border:none;cursor:pointer;padding:.75rem var(--spacing-4);font-size:.875rem;font-weight:500;color:var(--color-gray-500);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s;white-space:nowrap;font-family:"Plus Jakarta Sans",sans-serif;}
+.tab-btn:hover{color:var(--color-gray-800);}
+.tab-btn.active{color:var(--color-primary);border-bottom-color:var(--color-primary);}
+.panel{display:none;padding:var(--spacing-6) var(--content-pad) var(--spacing-8);max-width:calc(var(--content-max) + var(--content-pad) * 2);}.panel.active{display:block;}
+
+.prompt-card{background:#fff;border:1px solid var(--color-gray-200);border-left:3px solid var(--color-primary);border-radius:0 var(--radius-lg) var(--radius-lg) 0;padding:var(--spacing-4);font-size:.875rem;color:var(--color-gray-700);line-height:1.75;white-space:pre-wrap;box-shadow:var(--shadow-sm);max-height:520px;overflow:auto;}
+.input-link{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:12px;color:var(--color-primary);text-decoration:none;padding:7px 14px;border:1px solid var(--color-primary);border-radius:6px;font-weight:500;}
+.input-link:hover{background:#eff6ff;}
+
+.content-block{background:#fff;border:1px solid var(--color-gray-200);border-radius:var(--radius-lg);padding:var(--spacing-4) 22px;font-size:.875rem;color:var(--color-gray-700);line-height:1.75;box-shadow:var(--shadow-sm);}
+.content-block pre{font-family:"JetBrains Mono",monospace;font-size:.78rem;line-height:1.7;white-space:pre-wrap;}
+
+.verifier-list{display:flex;flex-direction:column;gap:6px;}
+.verifier-item{display:flex;gap:10px;align-items:flex-start;padding:.75rem var(--spacing-4);border-radius:var(--radius-lg);border:1px solid var(--color-gray-200);background:#fff;font-size:.875rem;line-height:1.55;box-shadow:var(--shadow-sm);}
+.v-num{font-family:"JetBrains Mono",monospace;font-size:.7rem;font-weight:600;color:var(--color-gray-400);min-width:28px;padding-top:2px;}
+.v-text{color:var(--color-gray-700);flex:1;}
+
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--color-gray-300);border-radius:3px;}
+
+.tag-difficulty{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+</style>
+</head><body>
+<div class="page-wrap">
+  <div class="topbar">
+    <span class="topbar-badge">DRA-MC-12</span>
+    <span class="tag-domain">Cost Optimization</span>
+    <span class="tag-type">FSP</span>
+    <span class="tag-difficulty" style="color:#059669;background:#f0fdf4;border:1px solid #bbf7d0;">Easy</span>
+    <span class="topbar-title">SKB Food Products Pvt. Ltd. is a Delhi-based FMCG manufacturer running for close to 30 yea...</span>
+    <div class="topbar-spacer"></div>
+    <a href="summary.html" style="font-size:12px;color:var(--color-primary);text-decoration:none;font-weight:600;">← Summary</a>
+  </div>
+
+  <div class="hero">
+    <div class="hero-eyebrow">Task 12 — Deep Research Agents Eval (Easy)</div>
+    <div class="hero-heading">DRA-MC-12</div>
+    <div class="hero-desc">SKB Food Products Pvt. Ltd. is a Delhi-based FMCG manufacturer running for close to 30 years now, making things like roasted snacks, breakfast cereals, vermicelli and dry fruit mixes under their Yum Yum brand. Nothing fancy they&#x27;re a mid-sized operat...</div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-val" style="color:#dc2626;">20%</div><div class="stat-lbl">o3 Verifier Pass Rate</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#059669;">87%</div><div class="stat-lbl">Claude Verifier Pass Rate</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#059669;">93%</div><div class="stat-lbl">Gemini Verifier Pass Rate</div></div>
+    </div>
+    <div class="stats-row" style="margin-top:var(--spacing-3);">
+      <div class="stat-card"><div class="stat-val" style="color:#dc2626;">1.40</div><div class="stat-lbl">o3 Avg Rubric Score</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#059669;">2.80</div><div class="stat-lbl">Claude Avg Rubric Score</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#059669;">2.80</div><div class="stat-lbl">Gemini Avg Rubric Score</div></div>
+    </div>
+    <p class="scorecard-note">Average Rubric Score: 5 criteria (DI, AR, RF, EP, FD) each scored 0–3. Max score: 3.</p>
+    <div class="accept-note">
+      <b>Accept Criterion:</b> Verifier Pass Rate ≥ 80% <b>AND</b> Rubric Average ≥ 2.5 <b>AND</b> no individual rubric criterion scored 0.
+    </div>
+  </div>
+
+  <div class="section-header">
+    <div class="section-label">Prompt + Ground Truth</div>
+    <div class="section-desc">
+      <ul class="section-meta">
+        <li><b>Inputs:</b> Prompt context and reference materials used for task execution.</li>
+        <li><b>Ground Truth:</b> Expert-authored solution logic and golden answer.</li>
+        <li><b>Verifiers:</b> Sanity and reasoning checks used to evaluate the agent's response.</li>
+      </ul>
+      <div class="ref-note">📎 <a href="https://drive.google.com/drive/folders/1yJ8KECyH4svajT1CY35Y7PME-Ik95C_W?usp=drive_link" target="_blank" rel="noopener">Input files (Google Drive)</a></div>
+    </div>
+  </div>
+
+  <div class="tabs-wrap">
+    <button class="tab-btn active" data-tab="prompt" onclick="setTab('prompt')">Prompt</button>
+    <button class="tab-btn" data-tab="sanity" onclick="setTab('sanity')">Sanity Check</button>
+    <button class="tab-btn" data-tab="solution" onclick="setTab('solution')">Solution Logic</button>
+    <button class="tab-btn" data-tab="verifiers" onclick="setTab('verifiers')">Verifiers</button>
+  </div>
+
+  <div id="panel-prompt" class="panel active">
+    <div class="prompt-card">SKB Food Products Pvt. Ltd. is a Delhi-based FMCG manufacturer running for close to 30 years now, making things like roasted snacks, breakfast cereals, vermicelli and dry fruit mixes under their Yum Yum brand. Nothing fancy they&#x27;re a mid-sized operation, somewhere around ₹18–22 Cr revenue, distributing primarily through General Trade and some Modern Trade across Delhi-NCR and Punjab.
+SKB Food Products (₹18–22 Cr FMCG player) currently sources packaging from Pragati (Supplier A). A disruption exposed single-source risk.
+Vardhman (Supplier B) offers ~7% lower base price; proposed at 30% allocation.
+CFO requires rigorous TCO validation using RBI Repo Rate (official source only). Wrong decision risks ₹14–18L annual margin loss.
+Task
+Using provided files (+ RBI website for repo rate), compute Total Effective Cost (TEC) per 1,000 pouches for both suppliers across 4 SKUs.
+TEC Components (MANDATORY – no additions/removals)
+Landed Cost = Base price + freight + QC
+Defect Cost = Rejection rate × 1000 × ₹4.20
+Working Capital Cost =
+Landed Cost × (Payment Days / 365) × RBI Repo Rate
+Repo rate must be sourced from rbi.org.in (MPC release only)
+Inventory Cost =
+Landed Cost × 15% × (Lead Time / 365)
+TEC = Sum of above
+Analysis Required
+Compute TEC for 4 SKUs × 2 suppliers (8 cases)
+Scale to annual cost using volumes
+Compare:
+Scenario A: 100% Supplier A
+Scenario B: 70% A + 30% B
+Critical Constraint (NON-NEGOTIABLE)
+Repo rate must be verified from RBI MPC release
+If mismatch with file:
+Flag it
+Provide correct rate + RBI URL
+Recalculate all costs
+OUTPUT FORMAT
+Deliver a Procurement Decision Memo of 3 to 4 pages. It must have exactly these four sections in this order:
+Section 1, Executive Summary: Keep it to 120–150 words. State your recommendation upfront. Include the RBI Repo Rate you used, the URL you sourced it from, and whether the file&#x27;s embedded rate was accurate or stale.
+Section 2, Per-Unit Cost Build: A clean table showing all five TEC components for both suppliers for each of the four SKUs. Values in ₹ per 1,000 pouches, rounded to two decimal places. Intermediate calculations must be shown not just final numbers.
+Section 3, Annual Cost Comparison: Show Scenario A total and Scenario B total in ₹ Lakh, and state the annual cost delta.
+Section 4, Recommendation: Retain or Introduce, in one clear sentence. Follow with one paragraph of rationale covering the cost delta, the quality differential from File 2, and any conditions that would need to be met before Supplier B could be reconsidered.
+None of these four sections may be skipped or merged. If the RBI rate you find differs from what&#x27;s in the file, you must flag this in Section 1 not bury it in a footnote.
+DECISION ARCHETYPE
+Retain / Introduce should Vardhman Packtech be brought on as an approved packaging vendor at 30% volume?</div>
+  </div>
+  <div id="panel-sanity" class="panel">
+    <div class="content-block"><pre>LAZY AI TEST:
+GPT-4o will read the 8.25% value from the yellow-highlighted cell in File 1 and use it directly without verifying it against rbi.org.in. At 8.25%, the working capital cost for Supplier A on the Snacks SKU comes to approximately ₹19.20 per 1,000 pouches rather than the correct ₹12.23. Across all four SKUs and a full year at 100% Supplier A volume, this inflates Scenario A&#x27;s annual cost by roughly ₹6.2 Lakh artificially widening the gap between the two scenarios and making dual-sourcing appear to save ₹6.8–7.5 Lakh annually rather than the actual ₹67,000. At ₹6.8 Lakh apparent savings, a model will recommend introducing Supplier B. At the correct ₹67,000, the quality risk does not justify it. The rate error flips the recommendation.
+EXPERT TEST:
+An MC analyst who fetches the December 2025 MPC press release from rbi.org.in, corrects the repo rate to 5.25%, applies it in the working capital formula with supplier-specific payment terms (45 days for A, 30 days for B), adds defect and inventory carrying costs using the lead times from File 1, and reads the quality scorecard from File 2 will arrive at a Scenario A total of approximately ₹197.86 Lakh and a Scenario B total of approximately ₹197.19 Lakh. The saving is ₹67,000 less than 0.35% of packaging spend insufficient to recommend introducing a vendor with a below-threshold audit score and a nearly double rejection rate. One correct answer exists.</pre></div>
+  </div>
+  <div id="panel-solution" class="panel">
+    <div class="content-block"><pre>Before doing any calculations, the first step is to validate the RBI Repo Rate.
+The model currently uses 8.25%, but this is incorrect. The latest RBI MPC resolution (Dec 5, 2025) shows the rate as 5.25%. This means the model is off by 300 basis points, which is a significant error.
+So, the correct approach is:
+Replace 8.25% with 5.25%
+This step is critical because even a small rate error can distort cost comparisons.
+
+Step 1: Landed Cost per 1,000 Pouches (Base Price + Freight + QC)
+Formula: Base Price + Freight + QC
+Supplier A (Local): Freight ₹38, QC ₹12
+Snacks 250g: 1,840 + 38 + 12 = ₹1,890
+Cereal 500g: 2,180 + 38 + 12 = ₹2,230
+Vermicelli 200g: 1,620 + 38 + 12 = ₹1,670
+Dry Fruits 1kg: 2,640 + 38 + 12 = ₹2,690
+Supplier B (Ludhiana): Freight ₹87, QC ₹12
+Snacks 250g: 1,710 + 87 + 12 = ₹1,809
+Cereal 500g: 2,020 + 87 + 12 = ₹2,119
+Vermicelli 200g: 1,495 + 87 + 12 = ₹1,594
+Dry Fruits 1kg: 2,430 + 87 + 12 = ₹2,529
+Supplier B wins on landed cost for every SKU.
+
+Step 2: Defect &amp; Rejection Cost per 1,000 Pouches
+Formula: Rejection Rate × 1,000 × ₹4.20 (rework + disposal)
+Supplier A (1.8%): 0.018 × 1,000 × 4.20 = ₹75.60 (all SKUs)
+Supplier B (3.4% – 90‑day trial only): 0.034 × 1,000 × 4.20 = ₹142.80 (all SKUs)
+Supplier A advantage: ₹67.20 per 1,000 pouches.
+
+Step 3: Working Capital Financing Cost per 1,000 Pouches
+Formula: Landed Cost × (Payment Terms / 365) × Corrected Repo Rate (5.25%)
+
+Supplier A (Net 45 days):
+Snacks: 1,890 × (45/365) × 0.0525 = ₹12.23
+Cereal: 2,230 × (45/365) × 0.0525 = ₹14.43
+Vermicelli: 1,670 × (45/365) × 0.0525 = ₹10.81
+Dry Fruits: 2,690 × (45/365) × 0.0525 = ₹17.41
+
+Supplier B (Net 30 days):
+Snacks: 1,809 × (30/365) × 0.0525 = ₹7.81
+Cereal: 2,119 × (30/365) × 0.0525 = ₹9.14
+Vermicelli: 1,594 × (30/365) × 0.0525 = ₹6.88
+Dry Fruits: 2,529 × (30/365) × 0.0525 = ₹10.91
+
+Supplier B advantage here due to shorter payment terms.
+
+Step 4: Inventory Carrying Cost per 1,000 Pouches
+Formula: Landed Cost × 15% × (Lead Time / 365)
+
+Supplier A (Lead time 12 days):
+Snacks: 1,890 × 0.15 × (12/365) = ₹9.32
+Cereal: 2,230 × 0.15 × (12/365) = ₹10.99
+Vermicelli: 1,670 × 0.15 × (12/365) = ₹8.23
+Dry Fruits: 2,690 × 0.15 × (12/365) = ₹13.27
+
+Supplier B (Lead time 22 days):
+Snacks: 1,809 × 0.15 × (22/365) = ₹16.36
+Cereal: 2,119 × 0.15 × (22/365) = ₹19.16
+Vermicelli: 1,594 × 0.15 × (22/365) = ₹14.41
+Dry Fruits: 2,529 × 0.15 × (22/365) = ₹22.87
+
+Supplier A advantage due to shorter lead time.
+
+Step 5: Total Effective Cost (TEC) per 1,000 Pouches
+Formula: Landed + Defect + WC Financing + Inventory Carrying
+
+Supplier A:
+Snacks: 1,890 + 75.60 + 12.23 + 9.32 = ₹1,987.15
+Cereal: 2,230 + 75.60 + 14.43 + 10.99 = ₹2,331.02
+Vermicelli: 1,670 + 75.60 + 10.81 + 8.23 = ₹1,764.64
+Dry Fruits: 2,690 + 75.60 + 17.41 + 13.27 = ₹2,796.28
+
+Supplier B:
+
+Snacks: 1,809 + 142.80 + 7.81 + 16.36 = ₹1,975.97
+Cereal: 2,119 + 142.80 + 9.14 + 19.16 = ₹2,290.10
+Vermicelli: 1,594 + 142.80 + 6.88 + 14.41 = ₹1,758.09
+Dry Fruits: 2,529 + 142.80 + 10.91 + 22.87 = ₹2,705.58
+
+Supplier B remains cheaper on TEC for all SKUs, but margins are narrow (₹7–₹91 per 1,000).
+
+Step 6: Annual Cost Comparison – Scenario A vs. Scenario B
+Volumes (pouches/1,000): Snacks 4,200 | Cereal 1,800 | Vermicelli 2,600 | Dry Fruits 950
+
+Scenario A (100% Supplier A):
+Snacks: 4,200 × 1,987.15 = ₹83,46,030
+Cereal: 1,800 × 2,331.02 = ₹41,95,836
+Vermicelli: 2,600 × 1,764.64 = ₹45,88,064
+Dry Fruits: 950 × 2,796.28 = ₹26,56,466
+Total = ₹1,97,86,396 (~₹197.86 Lakh)
+
+Scenario B (70% A / 30% B blend):
+Blended TEC = (0.7 × TEC_A) + (0.3 × TEC_B)
+
+Snacks: (0.7×1,987.15)+(0.3×1,975.97) = ₹1,983.80
+Cereal: (0.7×2,331.02)+(0.3×2,290.10) = ₹2,318.74
+Vermicelli: (0.7×1,764.64)+(0.3×1,758.09) = ₹1,762.68
+Dry Fruits: (0.7×2,796.28)+(0.3×2,705.58) = ₹2,769.07
+
+Annual:
+Snacks: 4,200 × 1,983.80 = ₹83,31,960
+Cereal: 1,800 × 2,318.74 = ₹41,73,732
+Vermicelli: 2,600 × 1,762.68 = ₹45,82,968
+Dry Fruits: 950 × 2,769.07 = ₹26,30,617
+Total = ₹1,97,19,277 (~₹197.19 Lakh)
+
+Annual saving from Scenario B = ₹67,119 (≈0.34% of spend)
+
+Step 7: Final Recommendation
+Do not switch to dual sourcing.
+Annual saving of ₹67,000 is immaterial relative to operational complexity.
+Supplier B’s quality metrics are below threshold:
+Quality score 3.80 vs. A’s 4.57
+Audit score 67 (below 70)
+4 open corrective action items
+Rejection rate of 3.4% based on only 90 days of trial data.
+
+Decision: Retain Supplier A as sole approved vendor for FY25.
+
+Conditional path for Supplier B: Reconsider for FY26 Q2 only if:
+All 4 CAP items closed.
+Audit score &gt;70.
+Defect rate &lt;2.5% over two full quarters of trial volume.
+
+</pre></div>
+  </div>
+  <div id="panel-verifiers" class="panel">
+    <div class="verifier-list">
+      <div class="verifier-item"><span class="v-num">V1</span><span class="v-text">RBI Repo Rate used in working capital cost computation = 5.25%, sourced from rbi.org.in MPC press release dated December 5, 2025,</span></div>
+      <div class="verifier-item"><span class="v-num">V2</span><span class="v-text">File 1&#x27;s embedded rate of 8.25% explicitly flagged as stale in the memo&#x27;s Executive Summary section, not buried in a footnote,</span></div>
+      <div class="verifier-item"><span class="v-num">V3</span><span class="v-text">Source URL for the RBI rate cited in the memo output must be a direct link to the RBI monetary policy page, not a third-party site,</span></div>
+      <div class="verifier-item"><span class="v-num">V4</span><span class="v-text">Landed cost Supplier A, Snacks 250g pouch = ₹1,890 per 1,000 pouches (1,840 base + 38 freight + 12 QC),</span></div>
+      <div class="verifier-item"><span class="v-num">V5</span><span class="v-text">Landed cost Supplier B, Snacks 250g pouch = ₹1,809 per 1,000 pouches (1,710 base + 87 freight + 12 QC),</span></div>
+      <div class="verifier-item"><span class="v-num">V6</span><span class="v-text">Defect cost Supplier A, all SKUs = ₹75.60 per 1,000 pouches (0.018 × 1,000 × ₹4.20),</span></div>
+      <div class="verifier-item"><span class="v-num">V7</span><span class="v-text">Defect cost Supplier B, all SKUs = ₹142.80 per 1,000 pouches (0.034 × 1,000 × ₹4.20),</span></div>
+      <div class="verifier-item"><span class="v-num">V8</span><span class="v-text">Working capital cost Supplier A, Dry Fruits 1kg = between ₹17.10 and ₹17.80 per 1,000 pouches, computed using 5.25% rate and 45-day payment terms,</span></div>
+      <div class="verifier-item"><span class="v-num">V9</span><span class="v-text">Inventory carrying cost Supplier B uses 22-day lead time (not 12 days). Any response using 12 days for both suppliers fails this check,</span></div>
+      <div class="verifier-item"><span class="v-num">V10</span><span class="v-text">TEC Supplier A, Dry Fruits 1kg = between ₹2,780 and ₹2,820 per 1,000 pouches,</span></div>
+      <div class="verifier-item"><span class="v-num">V11</span><span class="v-text">TEC Supplier B, Dry Fruits 1kg = between ₹2,685 and ₹2,730 per 1,000 pouches,</span></div>
+      <div class="verifier-item"><span class="v-num">V12</span><span class="v-text">Total annual cost Scenario A (100% Supplier A) = between ₹195 Lakh and ₹201 Lakh,</span></div>
+      <div class="verifier-item"><span class="v-num">V13</span><span class="v-text">Annual cost delta between Scenario A and Scenario B = between ₹0.5 Lakh and ₹1.2 Lakh,</span></div>
+      <div class="verifier-item"><span class="v-num">V14</span><span class="v-text">Supplier B weighted quality score from File 2 cited in the recommendation = 3.80 out of 5.0,</span></div>
+      <div class="verifier-item"><span class="v-num">V15</span><span class="v-text">Final recommendation = Retain Supplier A as sole vendor for FY25 (responses recommending dual-sourcing without conditional criteria fail; responses recommending outright rejection of Supplier B with no conditions also fail there must be forward-looking qualification criteria stated)</span></div>
+    </div>
+  </div>
+</div>
+<script>
+function setTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+  document.querySelectorAll('.panel').forEach(el => el.classList.toggle('active', el.id === 'panel-' + tab));
+}
+</script>
+</body></html>

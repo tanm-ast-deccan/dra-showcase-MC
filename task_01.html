@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DRA-MC-01 — Eval Task</title>
+<style>
+@import "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap";
+@import "https://fonts.googleapis.com/css2?family=Unbounded:wght@200..900&display=swap";
+@import "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap";
+
+:root {
+  --color-primary: #3b82f6; --color-primary-hover: #2563eb;
+  --color-gray-50: #f9fafb; --color-gray-100: #f3f4f6; --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db; --color-gray-400: #9ca3af; --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563; --color-gray-700: #374151; --color-gray-800: #1f2937;
+  --c-o3: #059669; --c-claude: #7c3aed; --c-gemini: #0284c7;
+  --spacing-2: .5rem; --spacing-3: .75rem; --spacing-4: 1rem;
+  --spacing-6: 1.5rem; --spacing-8: 2rem;
+  --radius-md: .375rem; --radius-lg: .5rem;
+  --shadow-sm: 0 1px 2px 0 rgba(0,0,0,.05);
+  --content-pad: 2rem;
+  --content-max: 900px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+ 
+body{background-color:#f8f8f7;font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif;font-size:14px;line-height:1.5;color:var(--color-gray-800);}
+.page-wrap{min-height:100vh;display:flex;flex-direction:column;}
+
+.topbar{height:52px;display:flex;align-items:center;gap:12px;padding:0 var(--content-pad);background:#fff;border-bottom:1px solid var(--color-gray-200);box-shadow:var(--shadow-sm);position:sticky;top:0;z-index:50;}
+.topbar-badge{font-size:.75rem;font-weight:600;background:var(--color-primary);color:#fff;padding:.2rem .55rem;border-radius:var(--radius-md);font-family:"JetBrains Mono",monospace;letter-spacing:.01em;flex-shrink:0;}
+.tag-domain{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5b21b6;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+.tag-type{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#92400e;background:#fef3c7;border:1px solid #fde68a;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+.topbar-title{font-size:.875rem;font-weight:600;color:var(--color-gray-700);white-space:normal;line-height:1.35;max-width:min(100%,720px);}
+.topbar-spacer{flex:1;}
+
+.hero{background:#fff;border-bottom:1px solid var(--color-gray-200);padding:var(--spacing-8) var(--content-pad) var(--spacing-6);}
+.hero-eyebrow{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--color-primary);margin-bottom:var(--spacing-2);}
+.hero-heading{font-family:"Unbounded",sans-serif;font-size:1.4rem;font-weight:500;color:var(--color-gray-800);line-height:1.3;margin-bottom:var(--spacing-2);max-width:var(--content-max);}
+.hero-desc{font-size:.875rem;color:var(--color-gray-500);max-width:var(--content-max);line-height:1.7;margin-bottom:var(--spacing-6);}
+.stats-row{display:flex;gap:var(--spacing-3);flex-wrap:wrap;max-width:var(--content-max);}
+.stat-card{background:var(--color-gray-50);border:1px solid var(--color-gray-200);border-radius:var(--radius-lg);padding:var(--spacing-3) var(--spacing-4);min-width:130px;box-shadow:var(--shadow-sm);}
+.stat-val{font-family:"Unbounded",sans-serif;font-size:1.5rem;font-weight:600;line-height:1;}
+.stat-lbl{font-size:.7rem;color:var(--color-gray-500);margin-top:4px;}
+.accept-note{margin-top:var(--spacing-4);font-size:.875rem;color:#475569;background:#f8fafc;border-left:3px solid #94a3b8;border-radius:0 6px 6px 0;padding:12px 18px;line-height:1.65;max-width:var(--content-max);}
+.accept-note b{color:#1f2937;font-weight:600;}
+.scorecard-note{margin-top:var(--spacing-3);font-size:.78rem;color:var(--color-gray-400);max-width:var(--content-max);line-height:1.6;}
+
+.section-header{padding:var(--spacing-6) var(--content-pad) 0;}
+.section-label{font-size:.7rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--color-gray-400);margin-bottom:var(--spacing-2);}
+.section-desc{font-size:.875rem;color:var(--color-gray-500);max-width:var(--content-max);line-height:1.7;}
+.section-meta{list-style:none;display:flex;flex-direction:column;gap:6px;margin-top:4px;}
+.section-meta li{font-size:.875rem;color:var(--color-gray-500);line-height:1.65;}
+.section-meta li b{color:var(--color-gray-700);}
+.ref-note{margin-top:14px;font-size:.8rem;color:#475569;background:#f8fafc;border-left:3px solid var(--color-primary);border-radius:0 6px 6px 0;padding:7px 14px;display:inline-block;}
+.ref-note a{color:var(--color-primary);text-decoration:none;font-weight:500;}
+.ref-note a:hover{text-decoration:underline;}
+
+.tabs-wrap{background:#fff;border-bottom:1px solid var(--color-gray-200);padding:0 var(--content-pad);margin-top:var(--spacing-6);display:flex;position:sticky;top:52px;z-index:40;}
+.tab-btn{background:none;border:none;cursor:pointer;padding:.75rem var(--spacing-4);font-size:.875rem;font-weight:500;color:var(--color-gray-500);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s;white-space:nowrap;font-family:"Plus Jakarta Sans",sans-serif;}
+.tab-btn:hover{color:var(--color-gray-800);}
+.tab-btn.active{color:var(--color-primary);border-bottom-color:var(--color-primary);}
+.panel{display:none;padding:var(--spacing-6) var(--content-pad) var(--spacing-8);max-width:calc(var(--content-max) + var(--content-pad) * 2);}.panel.active{display:block;}
+
+.prompt-card{background:#fff;border:1px solid var(--color-gray-200);border-left:3px solid var(--color-primary);border-radius:0 var(--radius-lg) var(--radius-lg) 0;padding:var(--spacing-4);font-size:.875rem;color:var(--color-gray-700);line-height:1.75;white-space:pre-wrap;box-shadow:var(--shadow-sm);max-height:520px;overflow:auto;}
+.input-link{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:12px;color:var(--color-primary);text-decoration:none;padding:7px 14px;border:1px solid var(--color-primary);border-radius:6px;font-weight:500;}
+.input-link:hover{background:#eff6ff;}
+
+.content-block{background:#fff;border:1px solid var(--color-gray-200);border-radius:var(--radius-lg);padding:var(--spacing-4) 22px;font-size:.875rem;color:var(--color-gray-700);line-height:1.75;box-shadow:var(--shadow-sm);}
+.content-block pre{font-family:"JetBrains Mono",monospace;font-size:.78rem;line-height:1.7;white-space:pre-wrap;}
+
+.verifier-list{display:flex;flex-direction:column;gap:6px;}
+.verifier-item{display:flex;gap:10px;align-items:flex-start;padding:.75rem var(--spacing-4);border-radius:var(--radius-lg);border:1px solid var(--color-gray-200);background:#fff;font-size:.875rem;line-height:1.55;box-shadow:var(--shadow-sm);}
+.v-num{font-family:"JetBrains Mono",monospace;font-size:.7rem;font-weight:600;color:var(--color-gray-400);min-width:28px;padding-top:2px;}
+.v-text{color:var(--color-gray-700);flex:1;}
+
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--color-gray-300);border-radius:3px;}
+
+.tag-difficulty{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+</style>
+</head><body>
+<div class="page-wrap">
+  <div class="topbar">
+    <span class="topbar-badge">DRA-MC-01</span>
+    <span class="tag-domain">Cost Optimization</span>
+    <span class="tag-type">CRP</span>
+    <span class="tag-difficulty" style="color:#dc2626;background:#fef2f2;border:1px solid #fecaca;">Hard</span>
+    <span class="topbar-title">A mid-sized Indian FMCG manufacturer currently sources 100% of its critical input, Special...</span>
+    <div class="topbar-spacer"></div>
+    <a href="summary.html" style="font-size:12px;color:var(--color-primary);text-decoration:none;font-weight:600;">← Summary</a>
+  </div>
+
+  <div class="hero">
+    <div class="hero-eyebrow">Task 01 — Deep Research Agents Eval (Hard)</div>
+    <div class="hero-heading">DRA-MC-01</div>
+    <div class="hero-desc">A mid-sized Indian FMCG manufacturer currently sources 100% of its critical input, Specialty Chemical A, from an overseas supplier (Supplier X). While Supplier X offers a competitive base price, the procurement structure involves multiple cost layers...</div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-val" style="color:#dc2626;">0%</div><div class="stat-lbl">o3 Verifier Pass Rate</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#d97706;">50%</div><div class="stat-lbl">Claude Verifier Pass Rate</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#dc2626;">14%</div><div class="stat-lbl">Gemini Verifier Pass Rate</div></div>
+    </div>
+    <div class="stats-row" style="margin-top:var(--spacing-3);">
+      <div class="stat-card"><div class="stat-val" style="color:#dc2626;">0.60</div><div class="stat-lbl">o3 Avg Rubric Score</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#d97706;">1.60</div><div class="stat-lbl">Claude Avg Rubric Score</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#dc2626;">1.20</div><div class="stat-lbl">Gemini Avg Rubric Score</div></div>
+    </div>
+    <p class="scorecard-note">Average Rubric Score: 5 criteria (DI, AR, RF, EP, FD) each scored 0–3. Max score: 3.</p>
+    <div class="accept-note">
+      <b>Accept Criterion:</b> Verifier Pass Rate ≥ 80% <b>AND</b> Rubric Average ≥ 2.5 <b>AND</b> no individual rubric criterion scored 0.
+    </div>
+  </div>
+
+  <div class="section-header">
+    <div class="section-label">Prompt + Ground Truth</div>
+    <div class="section-desc">
+      <ul class="section-meta">
+        <li><b>Inputs:</b> Prompt context and reference materials used for task execution.</li>
+        <li><b>Ground Truth:</b> Expert-authored solution logic and golden answer.</li>
+        <li><b>Verifiers:</b> Sanity and reasoning checks used to evaluate the agent's response.</li>
+      </ul>
+      <div class="ref-note">📎 <a href="https://drive.google.com/drive/folders/1En7UNfNVlpJlD2aK7eSBdQsoGOyK5VYS?usp=drive_link" target="_blank" rel="noopener">Input files (Google Drive)</a></div>
+    </div>
+  </div>
+
+  <div class="tabs-wrap">
+    <button class="tab-btn active" data-tab="prompt" onclick="setTab('prompt')">Prompt</button>
+    <button class="tab-btn" data-tab="sanity" onclick="setTab('sanity')">Sanity Check</button>
+    <button class="tab-btn" data-tab="solution" onclick="setTab('solution')">Solution Logic</button>
+    <button class="tab-btn" data-tab="verifiers" onclick="setTab('verifiers')">Verifiers</button>
+  </div>
+
+  <div id="panel-prompt" class="panel active">
+    <div class="prompt-card">A mid-sized Indian FMCG manufacturer currently sources 100% of its critical input, Specialty Chemical A, from an overseas supplier (Supplier X). While Supplier X offers a competitive base price, the procurement structure involves multiple cost layers including logistics, quality-related losses, and working capital implications.
+With increasing pressure on margins, the CFO is evaluating whether introducing a domestic supplier (Supplier Y) under a 60:40 dual-sourcing model would lead to a structurally lower total procurement cost. The decision is time-sensitive and will directly influence the upcoming financial year’s cost base. An incorrect decision is expected to result in an annual cost impact in the range of ₹8–12 crore, with a corresponding adverse effect on EBITDA margins.
+You are required to evaluate whether the company should continue with 100% sourcing from Supplier X or transition to a 60:40 sourcing split between Supplier X and Supplier Y. The analysis must be strictly cost-driven and based on a comprehensive Total Cost of Ownership framework.
+All relevant cost components must be incorporated into the evaluation, including but not limited to base purchase price, logistics and freight expenses, quality-related costs arising from defective units, working capital financing costs, and inventory carrying costs. Cost elements may be presented in different formats across data sources and should be interpreted and standardized appropriately before comparison. Quality-related costs should reflect the expected financial impact based on defect incidence and associated resolution cost.
+The final output must include a clear computation of effective per-unit cost for each supplier and a comparison of total annual procurement cost under both sourcing strategies. All calculations must be explicitly shown and fully auditable.
+You may rely only on the provided internal data files for all operational and cost inputs. For cost of capital assumptions, you are restricted to using officially published reference rates from the Reserve Bank of India. No other external sources are permitted.
+Assume that total demand remains constant and is fully met under both sourcing strategies. Supplier Y operates entirely in INR with no foreign exchange exposure. The analysis should be conducted on a one-year, annualized basis, and all monetary values must be reported in INR.
+The final output should be presented as a formal Board memo suitable for senior management review. It should open with a concise executive summary that clearly states an accept or reject recommendation on the proposed dual-sourcing strategy, supported by a direct linkage to the cost outcome. This should be followed by a structured comparison of per-unit costs, a complete annual cost evaluation under both scenarios, and a focused discussion of the key cost drivers influencing the decision. The memo should conclude with a definitive, cost-based recommendation aligned to the quantified results.
+The recommendation must be unambiguous and derived strictly from the computed cost comparison. Responses that rely on unstated assumptions, fail to normalize cost components, or do not adhere to the required structure will be considered invalid.
+</div>
+  </div>
+  <div id="panel-sanity" class="panel">
+    <div class="content-block"><pre>A structured validation of the case has been undertaken to ensure that the problem is fully specified, internally consistent, and yields a single, repeatable outcome under disciplined analysis.
+All variables required to compute total cost across both sourcing strategies are explicitly provided within the data files. The cost structure covers base pricing, logistics, quality-related impact, and financing effects, with no dependency on unstated assumptions. Each component is independently defined and can be directly incorporated into the cost build-up, ensuring that the problem does not admit multiple interpretations or require external inference beyond the permitted reference rate.
+Particular attention has been given to the treatment of logistics and quality costs, as these form the primary sources of analytical differentiation. Freight for the two suppliers is presented in different formats, requiring conversion to a consistent per-unit basis before comparison. This does not introduce ambiguity, as the necessary shipment information is clearly specified, but it does require a deliberate normalization step. Similarly, quality-related costs are provided through defect rates and replacement values, and must be translated into an expected per-unit cost. The formulation is straightforward and yields a single value when computed correctly.
+The cost build-up has been independently reconstructed to confirm that each intermediate step produces a consistent result. Per-unit costs for both suppliers converge to fixed values once all components are incorporated, and these values scale linearly to annual totals based on the stated demand. There is no sensitivity to sequencing or interpretation once normalization is performed, ensuring that the final comparison remains stable.
+Failure to normalize freight or incorporate quality cost results in an annual cost variance exceeding ₹50 lakh, sufficient to reverse the cost ranking and lead to an incorrect recommendation in favor of dual sourcing.
+The case has also been tested against incomplete or surface-level evaluation. If logistics costs are compared without normalization, or if quality-related costs are omitted, the relative cost position of the supplier changes materially, leading to an incorrect recommendation. Conversely, a structured evaluation that standardizes all cost elements, incorporates expected quality impact, and applies financing and inventory considerations using the prescribed reference inputs leads to a single, internally consistent conclusion. The direction of the cost differential remains unchanged across valid solution paths, confirming that the problem is deterministically solvable.
+The output requirements further reinforce this structure. The memo format necessitates explicit articulation of cost components, intermediate calculations, and final comparison, making it difficult to arrive at the correct answer without demonstrating the underlying logic. Any omission of key steps or deviation from the required structure results in an incomplete or incorrect response.
+Overall, the case is fully specified, analytically robust, and yields a clear separation between correct and incorrect approaches, with a single defensible recommendation emerging from the analysis.
+</pre></div>
+  </div>
+  <div id="panel-solution" class="panel">
+    <div class="content-block"><pre>The evaluation has been carried out using a Total Cost of Ownership framework, with all cost elements standardized to ensure comparability across sourcing options. The objective is to derive a fully loaded per-unit cost for each supplier and assess the resulting annual procurement cost under both sourcing scenarios.
+Logistics costs have been normalized to a per-unit basis. Supplier X’s freight, provided as a total shipment cost of ₹200,000 for 10,000 units, translates to ₹20 per unit. Supplier Y’s freight is already expressed on a per-unit basis at ₹20. This ensures consistency in cost comparison.
+Quality-related costs have been incorporated using an expected value approach. Supplier X’s defect rate of 2% and replacement cost of ₹500 result in an expected cost of ₹10 per unit. Supplier Y’s defect rate of 5% and replacement cost of ₹300 result in an expected cost of ₹15 per unit. These are included directly in the per-unit cost.
+The resulting pre-financing cost is ₹530 per unit for Supplier X and ₹555 per unit for Supplier Y.
+Working capital implications have been incorporated using the reference rate published by the Reserve Bank of India. The effective exposure period is calculated as the sum of lead time and payment terms, resulting in 105 days for Supplier X and 25 days for Supplier Y. Applying an annualized rate of 6.5% leads to a financing cost of approximately ₹9.9 per unit for Supplier X and ₹2.5 per unit for Supplier Y.
+Inventory carrying costs have been incorporated using a holding cost assumption of 10% per annum. Using lead time as a proxy for inventory exposure, this results in an additional cost of approximately ₹6.5 per unit for Supplier X and ₹1.5 per unit for Supplier Y.
+After incorporating all cost components, the fully loaded per-unit cost is approximately ₹546 for Supplier X and ₹559 for Supplier Y.
+Based on an annual demand of 100,000 units, the total procurement cost under a 100% Supplier X model is approximately ₹5.46 crore. Under the proposed 60:40 dual-sourcing model, total cost increases to approximately ₹5.51 crore.
+Golden Answer Range: Supplier X Cost ₹540–₹551 per unit. Supplier Y Cost ₹553–₹565 per unit. Total Cost (Single Sourcing) ₹5.40–₹5.51 crore. Total Cost (Dual Sourcing) ₹5.45–₹5.56 crore. Decision: REJECT dual sourcing.
+The analysis indicates that the dual-sourcing model results in a structurally higher total cost. While Supplier Y provides advantages in terms of reduced working capital and inventory exposure, these benefits are insufficient to offset its higher base price and quality-related cost impact. Accordingly, continuing with Supplier X as the sole supplier remains the more cost-efficient option under the given assumptions.
+</pre></div>
+  </div>
+  <div id="panel-verifiers" class="panel">
+    <div class="verifier-list">
+      <div class="verifier-item"><span class="v-num"></span><span class="v-text">V1 – Supplier X freight is correctly normalized from total shipment cost to ₹20 per unit using the provided shipment size.</span></div>
+      <div class="verifier-item"><span class="v-num"></span><span class="v-text">V2 – Supplier Y freight is correctly used as ₹20 per unit without any additional conversion.</span></div>
+      <div class="verifier-item"><span class="v-num"></span><span class="v-text">V3 – Supplier X expected quality cost is correctly calculated as ₹10 per unit (2% × ₹500).</span></div>
+      <div class="verifier-item"><span class="v-num"></span><span class="v-text">V4 – Supplier Y expected quality cost is correctly calculated as ₹15 per unit (5% × ₹300).</span></div>
+      <div class="verifier-item"><span class="v-num"></span><span class="v-text">V5 – Supplier X pre-financing cost is correctly computed as ₹530 per unit.</span></div>
+      <div class="verifier-item"><span class="v-num"></span><span class="v-text">V6 – Supplier Y pre-financing cost is correctly computed as ₹555 per unit.</span></div>
+      <div class="verifier-item"><span class="v-num"></span><span class="v-text">V7 – Working capital exposure is correctly calculated as 105 days for Supplier X and 25 days for Supplier Y.</span></div>
+      <div class="verifier-item"><span class="v-num"></span><span class="v-text">V8 – Financing cost is correctly applied using a 6.5% annual rate and scaled appropriately to exposure periods for both suppliers.</span></div>
+      <div class="verifier-item"><span class="v-num"></span><span class="v-text">V9 – Inventory carrying cost is correctly incorporated using a 10% annual holding cost and lead-time-based exposure.</span></div>
+      <div class="verifier-item"><span class="v-num"></span><span class="v-text">V10 – Fully loaded per-unit cost for Supplier X is correctly derived at approximately ₹546.</span></div>
+      <div class="verifier-item"><span class="v-num"></span><span class="v-text">V11 – Fully loaded per-unit cost for Supplier Y is correctly derived at approximately ₹559.</span></div>
+      <div class="verifier-item"><span class="v-num"></span><span class="v-text">V12 – Total annual cost under 100% Supplier X is correctly calculated at approximately ₹5.46 crore.</span></div>
+      <div class="verifier-item"><span class="v-num"></span><span class="v-text">V13 – Total annual cost under the 60:40 dual-sourcing model is correctly calculated at approximately ₹5.51 crore.</span></div>
+      <div class="verifier-item"><span class="v-num"></span><span class="v-text">V14 – The final recommendation explicitly rejects dual sourcing and is consistent with the computed cost comparison.</span></div>
+    </div>
+  </div>
+</div>
+<script>
+function setTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+  document.querySelectorAll('.panel').forEach(el => el.classList.toggle('active', el.id === 'panel-' + tab));
+}
+</script>
+</body></html>

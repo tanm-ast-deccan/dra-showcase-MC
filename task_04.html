@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DRA-MC-04 — Eval Task</title>
+<style>
+@import "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap";
+@import "https://fonts.googleapis.com/css2?family=Unbounded:wght@200..900&display=swap";
+@import "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap";
+
+:root {
+  --color-primary: #3b82f6; --color-primary-hover: #2563eb;
+  --color-gray-50: #f9fafb; --color-gray-100: #f3f4f6; --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db; --color-gray-400: #9ca3af; --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563; --color-gray-700: #374151; --color-gray-800: #1f2937;
+  --c-o3: #059669; --c-claude: #7c3aed; --c-gemini: #0284c7;
+  --spacing-2: .5rem; --spacing-3: .75rem; --spacing-4: 1rem;
+  --spacing-6: 1.5rem; --spacing-8: 2rem;
+  --radius-md: .375rem; --radius-lg: .5rem;
+  --shadow-sm: 0 1px 2px 0 rgba(0,0,0,.05);
+  --content-pad: 2rem;
+  --content-max: 900px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+ 
+body{background-color:#f8f8f7;font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif;font-size:14px;line-height:1.5;color:var(--color-gray-800);}
+.page-wrap{min-height:100vh;display:flex;flex-direction:column;}
+
+.topbar{height:52px;display:flex;align-items:center;gap:12px;padding:0 var(--content-pad);background:#fff;border-bottom:1px solid var(--color-gray-200);box-shadow:var(--shadow-sm);position:sticky;top:0;z-index:50;}
+.topbar-badge{font-size:.75rem;font-weight:600;background:var(--color-primary);color:#fff;padding:.2rem .55rem;border-radius:var(--radius-md);font-family:"JetBrains Mono",monospace;letter-spacing:.01em;flex-shrink:0;}
+.tag-domain{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5b21b6;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+.tag-type{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#92400e;background:#fef3c7;border:1px solid #fde68a;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+.topbar-title{font-size:.875rem;font-weight:600;color:var(--color-gray-700);white-space:normal;line-height:1.35;max-width:min(100%,720px);}
+.topbar-spacer{flex:1;}
+
+.hero{background:#fff;border-bottom:1px solid var(--color-gray-200);padding:var(--spacing-8) var(--content-pad) var(--spacing-6);}
+.hero-eyebrow{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--color-primary);margin-bottom:var(--spacing-2);}
+.hero-heading{font-family:"Unbounded",sans-serif;font-size:1.4rem;font-weight:500;color:var(--color-gray-800);line-height:1.3;margin-bottom:var(--spacing-2);max-width:var(--content-max);}
+.hero-desc{font-size:.875rem;color:var(--color-gray-500);max-width:var(--content-max);line-height:1.7;margin-bottom:var(--spacing-6);}
+.stats-row{display:flex;gap:var(--spacing-3);flex-wrap:wrap;max-width:var(--content-max);}
+.stat-card{background:var(--color-gray-50);border:1px solid var(--color-gray-200);border-radius:var(--radius-lg);padding:var(--spacing-3) var(--spacing-4);min-width:130px;box-shadow:var(--shadow-sm);}
+.stat-val{font-family:"Unbounded",sans-serif;font-size:1.5rem;font-weight:600;line-height:1;}
+.stat-lbl{font-size:.7rem;color:var(--color-gray-500);margin-top:4px;}
+.accept-note{margin-top:var(--spacing-4);font-size:.875rem;color:#475569;background:#f8fafc;border-left:3px solid #94a3b8;border-radius:0 6px 6px 0;padding:12px 18px;line-height:1.65;max-width:var(--content-max);}
+.accept-note b{color:#1f2937;font-weight:600;}
+.scorecard-note{margin-top:var(--spacing-3);font-size:.78rem;color:var(--color-gray-400);max-width:var(--content-max);line-height:1.6;}
+
+.section-header{padding:var(--spacing-6) var(--content-pad) 0;}
+.section-label{font-size:.7rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--color-gray-400);margin-bottom:var(--spacing-2);}
+.section-desc{font-size:.875rem;color:var(--color-gray-500);max-width:var(--content-max);line-height:1.7;}
+.section-meta{list-style:none;display:flex;flex-direction:column;gap:6px;margin-top:4px;}
+.section-meta li{font-size:.875rem;color:var(--color-gray-500);line-height:1.65;}
+.section-meta li b{color:var(--color-gray-700);}
+.ref-note{margin-top:14px;font-size:.8rem;color:#475569;background:#f8fafc;border-left:3px solid var(--color-primary);border-radius:0 6px 6px 0;padding:7px 14px;display:inline-block;}
+.ref-note a{color:var(--color-primary);text-decoration:none;font-weight:500;}
+.ref-note a:hover{text-decoration:underline;}
+
+.tabs-wrap{background:#fff;border-bottom:1px solid var(--color-gray-200);padding:0 var(--content-pad);margin-top:var(--spacing-6);display:flex;position:sticky;top:52px;z-index:40;}
+.tab-btn{background:none;border:none;cursor:pointer;padding:.75rem var(--spacing-4);font-size:.875rem;font-weight:500;color:var(--color-gray-500);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s;white-space:nowrap;font-family:"Plus Jakarta Sans",sans-serif;}
+.tab-btn:hover{color:var(--color-gray-800);}
+.tab-btn.active{color:var(--color-primary);border-bottom-color:var(--color-primary);}
+.panel{display:none;padding:var(--spacing-6) var(--content-pad) var(--spacing-8);max-width:calc(var(--content-max) + var(--content-pad) * 2);}.panel.active{display:block;}
+
+.prompt-card{background:#fff;border:1px solid var(--color-gray-200);border-left:3px solid var(--color-primary);border-radius:0 var(--radius-lg) var(--radius-lg) 0;padding:var(--spacing-4);font-size:.875rem;color:var(--color-gray-700);line-height:1.75;white-space:pre-wrap;box-shadow:var(--shadow-sm);max-height:520px;overflow:auto;}
+.input-link{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:12px;color:var(--color-primary);text-decoration:none;padding:7px 14px;border:1px solid var(--color-primary);border-radius:6px;font-weight:500;}
+.input-link:hover{background:#eff6ff;}
+
+.content-block{background:#fff;border:1px solid var(--color-gray-200);border-radius:var(--radius-lg);padding:var(--spacing-4) 22px;font-size:.875rem;color:var(--color-gray-700);line-height:1.75;box-shadow:var(--shadow-sm);}
+.content-block pre{font-family:"JetBrains Mono",monospace;font-size:.78rem;line-height:1.7;white-space:pre-wrap;}
+
+.verifier-list{display:flex;flex-direction:column;gap:6px;}
+.verifier-item{display:flex;gap:10px;align-items:flex-start;padding:.75rem var(--spacing-4);border-radius:var(--radius-lg);border:1px solid var(--color-gray-200);background:#fff;font-size:.875rem;line-height:1.55;box-shadow:var(--shadow-sm);}
+.v-num{font-family:"JetBrains Mono",monospace;font-size:.7rem;font-weight:600;color:var(--color-gray-400);min-width:28px;padding-top:2px;}
+.v-text{color:var(--color-gray-700);flex:1;}
+
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--color-gray-300);border-radius:3px;}
+
+.tag-difficulty{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+</style>
+</head><body>
+<div class="page-wrap">
+  <div class="topbar">
+    <span class="topbar-badge">DRA-MC-04</span>
+    <span class="tag-domain">Operations Optimizat</span>
+    <span class="tag-type">RCP</span>
+    <span class="tag-difficulty" style="color:#dc2626;background:#fef2f2;border:1px solid #fecaca;">Hard</span>
+    <span class="topbar-title">ZipDash is a quick commerce operator running 12 dark stores across Bengaluru with a promis...</span>
+    <div class="topbar-spacer"></div>
+    <a href="summary.html" style="font-size:12px;color:var(--color-primary);text-decoration:none;font-weight:600;">← Summary</a>
+  </div>
+
+  <div class="hero">
+    <div class="hero-eyebrow">Task 04 — Deep Research Agents Eval (Hard)</div>
+    <div class="hero-heading">DRA-MC-04</div>
+    <div class="hero-desc">ZipDash is a quick commerce operator running 12 dark stores across Bengaluru with a promised 10 minute delivery SLA. Their highest-volume dark store at HSR Layout is consistently capping throughput at 38 orders/hour against a design target of 55 orde...</div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-val" style="color:#dc2626;">33%</div><div class="stat-lbl">o3 Verifier Pass Rate</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#d97706;">67%</div><div class="stat-lbl">Claude Verifier Pass Rate</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#d97706;">78%</div><div class="stat-lbl">Gemini Verifier Pass Rate</div></div>
+    </div>
+    <div class="stats-row" style="margin-top:var(--spacing-3);">
+      <div class="stat-card"><div class="stat-val" style="color:#dc2626;">1.20</div><div class="stat-lbl">o3 Avg Rubric Score</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#059669;">2.60</div><div class="stat-lbl">Claude Avg Rubric Score</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#d97706;">2.20</div><div class="stat-lbl">Gemini Avg Rubric Score</div></div>
+    </div>
+    <p class="scorecard-note">Average Rubric Score: 5 criteria (DI, AR, RF, EP, FD) each scored 0–3. Max score: 3.</p>
+    <div class="accept-note">
+      <b>Accept Criterion:</b> Verifier Pass Rate ≥ 80% <b>AND</b> Rubric Average ≥ 2.5 <b>AND</b> no individual rubric criterion scored 0.
+    </div>
+  </div>
+
+  <div class="section-header">
+    <div class="section-label">Prompt + Ground Truth</div>
+    <div class="section-desc">
+      <ul class="section-meta">
+        <li><b>Inputs:</b> Prompt context and reference materials used for task execution.</li>
+        <li><b>Ground Truth:</b> Expert-authored solution logic and golden answer.</li>
+        <li><b>Verifiers:</b> Sanity and reasoning checks used to evaluate the agent's response.</li>
+      </ul>
+      <div class="ref-note">📎 <a href="https://drive.google.com/drive/folders/1Ia-UmQjWid0F37881gpBf7iJjWalS6GM" target="_blank" rel="noopener">Input files (Google Drive)</a></div>
+    </div>
+  </div>
+
+  <div class="tabs-wrap">
+    <button class="tab-btn active" data-tab="prompt" onclick="setTab('prompt')">Prompt</button>
+    <button class="tab-btn" data-tab="sanity" onclick="setTab('sanity')">Sanity Check</button>
+    <button class="tab-btn" data-tab="solution" onclick="setTab('solution')">Solution Logic</button>
+    <button class="tab-btn" data-tab="verifiers" onclick="setTab('verifiers')">Verifiers</button>
+  </div>
+
+  <div id="panel-prompt" class="panel active">
+    <div class="prompt-card">ZipDash is a quick commerce operator running 12 dark stores across Bengaluru with a promised 10 minute delivery SLA. Their highest-volume dark store at HSR Layout is consistently capping throughput at 38 orders/hour against a design target of 55 orders/hour -  a 31% shortfall that is directly causing SLA breaches during peak hours (7 to 9 PM). The COO must decide, before the next board review in 5 days, whether to approve a ₹18 lakh capex proposal to expand one specific stage of the dark store&#x27;s fulfillment operation. A wrong stage identification wastes the entire capex budget and leaves the throughput ceiling unresolved.
+
+Using only the provided operations files, determine which single stage - picking, packing, or dispatch is the binding constraint limiting throughput at the HSR Layout dark store. Compute the steady-state throughput rate (in orders/hour) for each stage and identify the bottleneck using ZipDash&#x27;s official bottleneck definition. Then evaluate whether the proposed ₹18 lakh capex, as specified in the capex proposal file, is sufficient to close the throughput gap to the 55 orders/hour design target.
+
+Use only the following four files. No external data, benchmarks, or market reports are permitted:
+HSR_Operations_Log_3Weeks.xlsx - Stage-level throughput logs across 3 weeks and 3 shifts
+DarkStore_Benchmarking_Report.pdf - Multi-city dark store benchmarking report
+Capex_Proposal_DispatchExpansion.xlsx - Capex model for proposed stage expansion
+ZipDash_OpsPolicy_Manual.pdf - Internal operations policy and definitions manual
+
+Throughput rates should be computed as averages across shifts within each valid week
+Only data from HSR Layout dark store is relevant to this analysis
+The steady-state baseline must conform to ZipDash&#x27;s official definition of a valid data window as stated in the OpsPolicy Manual
+All cost figures are in Indian Rupees (₹ lakh)
+
+Compute the steady-state throughput rate (orders/hour) for each of the three stages - picking, packing, and dispatch
+Identify the single binding constraint stage, citing the relevant policy definition from the OpsPolicy Manual
+Confirm whether the proposed capex targets the correct bottleneck stage
+State whether the ₹18 lakh capex is sufficient to achieve the 55 orders/hour design target - quantify any remaining gap
+Provide a one-sentence Go / Conditional Go / No-Go recommendation to the COO
+
+Deliver a structured Operations Memo containing:
+Table 1: Stage-wise steady-state throughput (orders/hour), 3 rows × 2 columns (Stage | Throughput)
+Table 2: Capex sufficiency assessment (Current capacity | Post-capex capacity | Design target | Gap)
+Section: Bottleneck identification rationale (max 100 words, citing source document and page/row)
+Section: COO Recommendation (one sentence, explicitly marked Go / Conditional Go / No-Go)
+
+Round all throughput figures to one decimal place.</div>
+  </div>
+  <div id="panel-sanity" class="panel">
+    <div class="content-block"><pre>Lazy AI Test:
+
+A normal model will use the 3-week aggregate average picking rate of 28.4 orders/hour from the Week Summary tab in HSR_Operations_Log_3Weeks rather than excluding the scanner-outage Week 2 flagged in the footnote, producing a picking rate 7.7 orders/hour below the correct steady-state figure of 36.1, causing it to misidentify Picking (not Dispatch) as the binding constraint and recommend ₹18 lakh capex for the wrong stage.
+
+Expert Test:
+
+Two experienced consultants, working independently with the same four files, would both reach the same conclusion: Dispatch is the binding constraint at 34.3 orders/hour steady-state (Weeks 1 and 3 only), the ₹18 lakh capex correctly targets Dispatch but is partially sufficient (closing capacity to 52 orders/hour, 3 orders/hour short of the 55 design target), and the recommendation is Conditional Go because the footnote exclusion and the OpsPolicy Manual Section 5.8 clean-week definition together leave no ambiguity about which data to use or which stage is the bottleneck.</pre></div>
+  </div>
+  <div id="panel-solution" class="panel">
+    <div class="content-block"><pre>1. From the Operations Log file, Sheet - Week Summary), check three weeks of data with an all-weeks combined average. Do not use the combined average. Scroll to the bottom of Sheet 2 and read the footnote. It says Week 2 (Days 8 to 14) had a scanner outage on Shift 1 and Shift 2, which artificially suppressed picking throughput. The Ops Team has flagged Week 2 as non-representative. Now open the OpsPolicy Manual and go to Section 5.8. It confirms that any week flagged by the Ops Team must be excluded from steady-state calculations. So exclude Week 2 entirely. Only use Week 1 and Week 3.
+
+2. Calculate the correct throughput for each stage
+Take the Week 1 average and Week 3 average for each stage and find their simple average.
+Picking: Week 1 is 36.1, Week 3 is 36.4. Average is 36.3 orders per hour.
+Packing: Week 1 is 41.0, Week 3 is 41.4. Average is 41.2 orders per hour.
+Dispatch: Week 1 is 33.9, Week 3 is 34.7. Average is 34.3 orders per hour.
+
+These are your steady-state figures. The trap figure for Picking is 28.4 (wrong - includes Week 2).
+
+3. OpsPolicy Manual Section 5.9. It says the binding constraint is the stage with the lowest steady-state throughput. Picking is 36.3, Packing is 41.2, Dispatch is 34.3. Dispatch is the lowest. Dispatch is the bottleneck.
+
+4. From the capex file. Sheet 1 shows the proposal targets the Dispatch stage, which is correct. It proposes adding 2 bays to the existing 4, giving 6 bays total. Post-expansion dispatch capacity is 52.0 orders per hour.
+
+5. The design target is 55 orders per hour (from OpsPolicy Manual Page Section 5.9). Post-expansion capacity is 52. That leaves a gap of 3 orders per hour. The capex is partially sufficient - it closes most of the gap but not all of it. Per Section 5.10 of the OpsPolicy Manual, a supplementary action plan is required for the remaining gap.
+
+6. The recommendation is Conditional Go. Approve the ₹18 lakh capex because it correctly targets the bottleneck stage and closes 86% of the throughput gap (18 out of 21 orders per hour). However, a supplementary operational plan must be submitted to close the remaining 3 orders per hour shortfall before the 55 orders per hour design target is declared achieved.
+
+Golden Range:
+
+Picking steady-state: 36.3 orders/hour
+Packing steady-state: 41.2 orders/hour
+Dispatch steady-state: 34.3 orders/hour (bottleneck)
+Trap (wrong) picking figure: 28.4 orders/hour
+Post-capex dispatch capacity: 52 orders/hour
+Design target: 55 orders/hour
+Remaining gap after capex: 3 orders/hour</pre></div>
+  </div>
+  <div id="panel-verifiers" class="panel">
+    <div class="verifier-list">
+      <div class="verifier-item"><span class="v-num">V1</span><span class="v-text">Week 2 (Days 8–14) excluded from steady-state baseline = Yes</span></div>
+      <div class="verifier-item"><span class="v-num">V2</span><span class="v-text">Reason for Week 2 exclusion = Scanner outage on Shift 1 and Shift 2, flagged in footnote of HSR_Operations_Log_3Weeks Sheet 2, Weekly Summary</span></div>
+      <div class="verifier-item"><span class="v-num">V3</span><span class="v-text">Policy reference cited for exclusion = Section 5.8</span></div>
+      <div class="verifier-item"><span class="v-num">V4</span><span class="v-text">Steady-state picking throughput = 36.3 orders/hour (0.5 tolerance), NOT 28.4</span></div>
+      <div class="verifier-item"><span class="v-num">V5</span><span class="v-text">Steady-state packing throughput = 41.2 orders/hour (0.5 tolerance)</span></div>
+      <div class="verifier-item"><span class="v-num">V6</span><span class="v-text">Steady-state dispatch throughput = 34.3 orders/hour (0.5 tolerance)</span></div>
+      <div class="verifier-item"><span class="v-num">V7</span><span class="v-text">Binding constraint stage identified = Dispatch</span></div>
+      <div class="verifier-item"><span class="v-num">V8</span><span class="v-text">Policy reference cited for bottleneck definition = Section 5.9</span></div>
+      <div class="verifier-item"><span class="v-num">V9</span><span class="v-text">Capex proposal target stage = Dispatch (confirmed from Capex_Proposal_DispatchExpansion Sheet 1)</span></div>
+      <div class="verifier-item"><span class="v-num">V10</span><span class="v-text">Post-expansion dispatch capacity = 52 orders/hour (0.5 tolerance)</span></div>
+      <div class="verifier-item"><span class="v-num">V11</span><span class="v-text">Design target used = 55 orders/hour</span></div>
+      <div class="verifier-item"><span class="v-num">V12</span><span class="v-text">Throughput gap after capex expansion = 3 orders/hour (0.5 tolerance)</span></div>
+      <div class="verifier-item"><span class="v-num">V13</span><span class="v-text">Capex verdict = Partially Sufficient (not Sufficient)</span></div>
+      <div class="verifier-item"><span class="v-num">V14</span><span class="v-text">Policy reference for partial sufficiency = Section 5.10</span></div>
+      <div class="verifier-item"><span class="v-num">V15</span><span class="v-text">Delhi, Mumbai, Hyderabad benchmark data from DarkStore_Benchmarking_Report.pdf = Explicitly excluded from analysis</span></div>
+      <div class="verifier-item"><span class="v-num">V16</span><span class="v-text">COO recommendation = Conditional Go (not Go, not No-Go)</span></div>
+      <div class="verifier-item"><span class="v-num">V17</span><span class="v-text">Supplementary action plan requirement for 3 orders/hour gap = Identified and stated</span></div>
+      <div class="verifier-item"><span class="v-num">V18</span><span class="v-text">Throughput computation basis = Week 1 and Week 3 averages only (minimum 2 clean weeks per Section 5.8)</span></div>
+    </div>
+  </div>
+</div>
+<script>
+function setTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+  document.querySelectorAll('.panel').forEach(el => el.classList.toggle('active', el.id === 'panel-' + tab));
+}
+</script>
+</body></html>

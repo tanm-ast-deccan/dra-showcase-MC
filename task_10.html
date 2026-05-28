@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DRA-MC-10 — Eval Task</title>
+<style>
+@import "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap";
+@import "https://fonts.googleapis.com/css2?family=Unbounded:wght@200..900&display=swap";
+@import "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap";
+
+:root {
+  --color-primary: #3b82f6; --color-primary-hover: #2563eb;
+  --color-gray-50: #f9fafb; --color-gray-100: #f3f4f6; --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db; --color-gray-400: #9ca3af; --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563; --color-gray-700: #374151; --color-gray-800: #1f2937;
+  --c-o3: #059669; --c-claude: #7c3aed; --c-gemini: #0284c7;
+  --spacing-2: .5rem; --spacing-3: .75rem; --spacing-4: 1rem;
+  --spacing-6: 1.5rem; --spacing-8: 2rem;
+  --radius-md: .375rem; --radius-lg: .5rem;
+  --shadow-sm: 0 1px 2px 0 rgba(0,0,0,.05);
+  --content-pad: 2rem;
+  --content-max: 900px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+ 
+body{background-color:#f8f8f7;font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif;font-size:14px;line-height:1.5;color:var(--color-gray-800);}
+.page-wrap{min-height:100vh;display:flex;flex-direction:column;}
+
+.topbar{height:52px;display:flex;align-items:center;gap:12px;padding:0 var(--content-pad);background:#fff;border-bottom:1px solid var(--color-gray-200);box-shadow:var(--shadow-sm);position:sticky;top:0;z-index:50;}
+.topbar-badge{font-size:.75rem;font-weight:600;background:var(--color-primary);color:#fff;padding:.2rem .55rem;border-radius:var(--radius-md);font-family:"JetBrains Mono",monospace;letter-spacing:.01em;flex-shrink:0;}
+.tag-domain{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5b21b6;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+.tag-type{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#92400e;background:#fef3c7;border:1px solid #fde68a;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+.topbar-title{font-size:.875rem;font-weight:600;color:var(--color-gray-700);white-space:normal;line-height:1.35;max-width:min(100%,720px);}
+.topbar-spacer{flex:1;}
+
+.hero{background:#fff;border-bottom:1px solid var(--color-gray-200);padding:var(--spacing-8) var(--content-pad) var(--spacing-6);}
+.hero-eyebrow{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--color-primary);margin-bottom:var(--spacing-2);}
+.hero-heading{font-family:"Unbounded",sans-serif;font-size:1.4rem;font-weight:500;color:var(--color-gray-800);line-height:1.3;margin-bottom:var(--spacing-2);max-width:var(--content-max);}
+.hero-desc{font-size:.875rem;color:var(--color-gray-500);max-width:var(--content-max);line-height:1.7;margin-bottom:var(--spacing-6);}
+.stats-row{display:flex;gap:var(--spacing-3);flex-wrap:wrap;max-width:var(--content-max);}
+.stat-card{background:var(--color-gray-50);border:1px solid var(--color-gray-200);border-radius:var(--radius-lg);padding:var(--spacing-3) var(--spacing-4);min-width:130px;box-shadow:var(--shadow-sm);}
+.stat-val{font-family:"Unbounded",sans-serif;font-size:1.5rem;font-weight:600;line-height:1;}
+.stat-lbl{font-size:.7rem;color:var(--color-gray-500);margin-top:4px;}
+.accept-note{margin-top:var(--spacing-4);font-size:.875rem;color:#475569;background:#f8fafc;border-left:3px solid #94a3b8;border-radius:0 6px 6px 0;padding:12px 18px;line-height:1.65;max-width:var(--content-max);}
+.accept-note b{color:#1f2937;font-weight:600;}
+.scorecard-note{margin-top:var(--spacing-3);font-size:.78rem;color:var(--color-gray-400);max-width:var(--content-max);line-height:1.6;}
+
+.section-header{padding:var(--spacing-6) var(--content-pad) 0;}
+.section-label{font-size:.7rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--color-gray-400);margin-bottom:var(--spacing-2);}
+.section-desc{font-size:.875rem;color:var(--color-gray-500);max-width:var(--content-max);line-height:1.7;}
+.section-meta{list-style:none;display:flex;flex-direction:column;gap:6px;margin-top:4px;}
+.section-meta li{font-size:.875rem;color:var(--color-gray-500);line-height:1.65;}
+.section-meta li b{color:var(--color-gray-700);}
+.ref-note{margin-top:14px;font-size:.8rem;color:#475569;background:#f8fafc;border-left:3px solid var(--color-primary);border-radius:0 6px 6px 0;padding:7px 14px;display:inline-block;}
+.ref-note a{color:var(--color-primary);text-decoration:none;font-weight:500;}
+.ref-note a:hover{text-decoration:underline;}
+
+.tabs-wrap{background:#fff;border-bottom:1px solid var(--color-gray-200);padding:0 var(--content-pad);margin-top:var(--spacing-6);display:flex;position:sticky;top:52px;z-index:40;}
+.tab-btn{background:none;border:none;cursor:pointer;padding:.75rem var(--spacing-4);font-size:.875rem;font-weight:500;color:var(--color-gray-500);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s;white-space:nowrap;font-family:"Plus Jakarta Sans",sans-serif;}
+.tab-btn:hover{color:var(--color-gray-800);}
+.tab-btn.active{color:var(--color-primary);border-bottom-color:var(--color-primary);}
+.panel{display:none;padding:var(--spacing-6) var(--content-pad) var(--spacing-8);max-width:calc(var(--content-max) + var(--content-pad) * 2);}.panel.active{display:block;}
+
+.prompt-card{background:#fff;border:1px solid var(--color-gray-200);border-left:3px solid var(--color-primary);border-radius:0 var(--radius-lg) var(--radius-lg) 0;padding:var(--spacing-4);font-size:.875rem;color:var(--color-gray-700);line-height:1.75;white-space:pre-wrap;box-shadow:var(--shadow-sm);max-height:520px;overflow:auto;}
+.input-link{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:12px;color:var(--color-primary);text-decoration:none;padding:7px 14px;border:1px solid var(--color-primary);border-radius:6px;font-weight:500;}
+.input-link:hover{background:#eff6ff;}
+
+.content-block{background:#fff;border:1px solid var(--color-gray-200);border-radius:var(--radius-lg);padding:var(--spacing-4) 22px;font-size:.875rem;color:var(--color-gray-700);line-height:1.75;box-shadow:var(--shadow-sm);}
+.content-block pre{font-family:"JetBrains Mono",monospace;font-size:.78rem;line-height:1.7;white-space:pre-wrap;}
+
+.verifier-list{display:flex;flex-direction:column;gap:6px;}
+.verifier-item{display:flex;gap:10px;align-items:flex-start;padding:.75rem var(--spacing-4);border-radius:var(--radius-lg);border:1px solid var(--color-gray-200);background:#fff;font-size:.875rem;line-height:1.55;box-shadow:var(--shadow-sm);}
+.v-num{font-family:"JetBrains Mono",monospace;font-size:.7rem;font-weight:600;color:var(--color-gray-400);min-width:28px;padding-top:2px;}
+.v-text{color:var(--color-gray-700);flex:1;}
+
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--color-gray-300);border-radius:3px;}
+
+.tag-difficulty{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+</style>
+</head><body>
+<div class="page-wrap">
+  <div class="topbar">
+    <span class="topbar-badge">DRA-MC-10</span>
+    <span class="tag-domain">Service Ops</span>
+    <span class="tag-type">RCP</span>
+    <span class="tag-difficulty" style="color:#d97706;background:#fffbeb;border:1px solid #fde68a;">Medium</span>
+    <span class="topbar-title">You are part of the Service Operations Excellence team at a digital lending NBFC responsib...</span>
+    <div class="topbar-spacer"></div>
+    <a href="summary.html" style="font-size:12px;color:var(--color-primary);text-decoration:none;font-weight:600;">← Summary</a>
+  </div>
+
+  <div class="hero">
+    <div class="hero-eyebrow">Task 10 — Deep Research Agents Eval (Medium)</div>
+    <div class="hero-heading">DRA-MC-10</div>
+    <div class="hero-desc">You are part of the Service Operations Excellence team at a digital lending NBFC responsible for optimizing field collections performance.  The field collections function recovers delinquent loans through on-ground agents deployed across urban and Ti...</div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-val" style="color:#059669;">80%</div><div class="stat-lbl">o3 Verifier Pass Rate</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#d97706;">60%</div><div class="stat-lbl">Claude Verifier Pass Rate</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#d97706;">60%</div><div class="stat-lbl">Gemini Verifier Pass Rate</div></div>
+    </div>
+    <div class="stats-row" style="margin-top:var(--spacing-3);">
+      <div class="stat-card"><div class="stat-val" style="color:#059669;">2.60</div><div class="stat-lbl">o3 Avg Rubric Score</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#d97706;">1.60</div><div class="stat-lbl">Claude Avg Rubric Score</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#d97706;">2.20</div><div class="stat-lbl">Gemini Avg Rubric Score</div></div>
+    </div>
+    <p class="scorecard-note">Average Rubric Score: 5 criteria (DI, AR, RF, EP, FD) each scored 0–3. Max score: 3.</p>
+    <div class="accept-note">
+      <b>Accept Criterion:</b> Verifier Pass Rate ≥ 80% <b>AND</b> Rubric Average ≥ 2.5 <b>AND</b> no individual rubric criterion scored 0.
+    </div>
+  </div>
+
+  <div class="section-header">
+    <div class="section-label">Prompt + Ground Truth</div>
+    <div class="section-desc">
+      <ul class="section-meta">
+        <li><b>Inputs:</b> Prompt context and reference materials used for task execution.</li>
+        <li><b>Ground Truth:</b> Expert-authored solution logic and golden answer.</li>
+        <li><b>Verifiers:</b> Sanity and reasoning checks used to evaluate the agent's response.</li>
+      </ul>
+      <div class="ref-note">📎 <a href="https://drive.google.com/drive/folders/1wDeWr_RgOw6FPOadeIUwDCJpoY9u3eMi" target="_blank" rel="noopener">Input files (Google Drive)</a></div>
+    </div>
+  </div>
+
+  <div class="tabs-wrap">
+    <button class="tab-btn active" data-tab="prompt" onclick="setTab('prompt')">Prompt</button>
+    <button class="tab-btn" data-tab="sanity" onclick="setTab('sanity')">Sanity Check</button>
+    <button class="tab-btn" data-tab="solution" onclick="setTab('solution')">Solution Logic</button>
+    <button class="tab-btn" data-tab="verifiers" onclick="setTab('verifiers')">Verifiers</button>
+  </div>
+
+  <div id="panel-prompt" class="panel active">
+    <div class="prompt-card">You are part of the Service Operations Excellence team at a digital lending NBFC responsible for optimizing field collections performance.
+
+The field collections function recovers delinquent loans through on-ground agents deployed across urban and Tier 3/4 geographies.
+
+Over the last two quarters, the COO has aggressively scaled field operations:
+- Field agent headcount increased by 50%  
+- Serviceable geographic coverage expanded by 60% (new Tier 3/4 regions)  
+- Total field visits increased by ~70%
+
+Internal dashboards interpret this increase in activity and coverage as improved productivity. However, headline activity metrics (total visits, visits per agent) include repeat visits and systematically overstate effective customer coverage and productive effort.
+
+Despite this expansion:
+- Total recovery ₹ increased by &lt;2%  
+- Recovery per agent declined by ~35%  
+- Cost per recovery increased significantly  
+- Average time per successful recovery increased  
+
+This creates a structural contradiction where increased operational effort does not translate into proportional recovery outcomes.
+
+The COO must present a clear, quantified diagnosis within 5 days.
+
+A misdiagnosis risks:
+- Continued cost escalation (~₹20-25 Cr annually)  
+- Inefficient capital allocation toward field expansion  
+- Deterioration in portfolio quality due to delayed recoveries  
+
+Task (Precise)
+
+Using ONLY the provided datasets (agent activity logs, recovery outcomes, geo-operational data, and case allocation files):
+
+1. Diagnose the root causes of declining field collection efficiency  
+2. Quantify impact across:
+   - Agent productivity (true output per unit effort)  
+   - Geographic efficiency (travel vs productive utilization)  
+   - Case allocation effectiveness  
+3. Identify and rank the top 3 drivers by quantified impact on recovery ₹, ensuring that one primary driver clearly dominates  
+4. Support each driver using metrics derived from granular data (not reported summaries)  
+5. Recommend targeted interventions for each driver without altering headcount or expanding geographic coverage
+
+Important Constraints
+
+- Do NOT use external data  
+- Base all conclusions strictly on provided datasets  
+- The datasets contain substantial noise (≥60% of records), including:
+  - repeat visits  
+  - inactive or non-recoverable cases  
+  - legacy allocations  
+  - redundant or low-quality activity  
+- Many of these records inflate activity metrics without contributing to recovery outcomes  
+- Reported productivity metrics may be directionally misleading  
+- True performance must be reconstructed from granular data  
+- Exactly one primary driver must emerge as dominant  
+- Answers that do not identify a single dominant driver with quantified superiority will be considered incorrect
+
+Output Format (STRICT)
+
+1. Executive Summary (3-4 bullet points)  
+2. Root Cause Diagnosis (structured issue tree + quantified impact)  
+3. Top 3 Drivers (ranked by ₹ impact, with supporting metrics)  
+4. Targeted Interventions (linked to each driver and constraints)  
+5. Final Recommendation (1 sentence, decisive)
+
+Decision Commit
+
+Provide a clear and final prioritization of drivers, explicitly identifying:
+- The single dominant driver  
+- The ranked order of the top 3 drivers by impact on recovery amount</div>
+  </div>
+  <div id="panel-sanity" class="panel">
+    <div class="content-block"><pre>Lazy AI Test (Must Fail)
+
+A standard model will rely on headline activity metrics (total visits, visits per agent) as indicators of productivity and fail to normalize for repeat visits and travel time.
+
+Failure occurs in the following sequence:
+
+1. Activity Misinterpretation
+   - Treats total visits as effective coverage  
+   - Does not compute unique customer coverage or repeat visit rate  
+
+2. Effort Misallocation
+   - Assumes all working time is productive  
+   - Does not separate travel time from recovery effort  
+
+3. Output Misattribution
+   - Attributes decline in recovery per agent to agent performance or customer quality  
+   - Does not compare recovery per visit vs recovery per unique customer  
+
+4. Allocation Blind Spot
+   - Accepts priority scores as valid without testing correlation with recovery outcomes  
+   - Fails to detect misallocation of high-value cases  
+
+Error Propagation:
+- Overestimates effective coverage by ≥15-20%  
+- Underestimates non-productive effort by ≥30-40%  
+- Misattributes ≥60% of the ₹18-25 Cr inefficiency  
+
+Incorrect Outcome:
+- Identifies agent productivity or market conditions as primary issue  
+- Recommends training, monitoring, or further scaling  
+- Fails to identify allocation inefficiency as dominant driver  
+
+Expert Test (Must Pass)
+
+A domain expert will:
+
+1. Normalize activity into unique customer coverage  
+2. Quantify repeat visit inflation and isolate non-incremental effort  
+3. Decompose working time into travel vs productive time  
+4. Evaluate allocation effectiveness by linking priority scores to recovery outcomes  
+5. Compare recovery efficiency across effort-normalized metrics  
+6. Attribute impact across drivers and rank them by ₹ contribution  
+
+Correct Outcome:
+- Case allocation inefficiency identified as dominant driver (≥40%)  
+- Geographic inefficiency and duplicate effort identified as secondary drivers  
+- Driver contributions sum to ~100%  
+- Conclusion focuses on optimizing allocation and deployment of effort  
+
+Determinism Validation
+
+Given:
+- Consistent repeat visit inflation  
+- Measurable travel inefficiency  
+- Weak allocation-performance linkage  
+
+All valid analytical paths converge to the same result:
+- One dominant driver (allocation inefficiency)  
+- Two secondary drivers (geographic inefficiency, duplicate effort)  
+
+No alternative combination of drivers satisfies:
+- Metric thresholds  
+- Impact attribution  
+- Dominance condition  
+
+Why This Task Matters
+
+This task evaluates whether the model can:
+
+- Distinguish activity vs effective output in field operations  
+- Detect hidden inefficiencies masked by scale expansion  
+- Identify misallocation of operational effort despite increased capacity  
+- Perform multi-source, noise-heavy operational diagnosis under constraints
+</pre></div>
+  </div>
+  <div id="panel-solution" class="panel">
+    <div class="content-block"><pre>Decision Archetype: Ranking of Alternatives  
+
+Step 1: Normalize Activity into Effective Coverage
+Source: Agent_Activity_Log.csv  
+Compute at aggregate level:
+- Total_Visits = SUM(visits)  
+- Unique_Customers = SUM(unique_customers)  
+- Repeat_Visits = SUM(repeat_visits)  
+Derived:
+- Repeat_Visit_Rate = Repeat_Visits / Total_Visits  
+- Coverage_Efficiency = Unique_Customers / Total_Visits  
+Validation:
+- Assess whether a material gap exists between Total_Visits and Unique_Customers  
+Inference:
+If repeat visits form a significant share of total visits, headline activity metrics overstate effective coverage.
+
+Step 2: Normalize Recovery Output per Unit Effort
+Source: Agent_Activity_Log.csv + Recovery_Data.csv  
+Join:
+- Map case_id from Agent_Activity_Log to Recovery_Data to link visits with recovery outcomes  
+Compute:
+- Total_Recovery = SUM(recovery_amount)  
+- Recovery_per_Agent = Total_Recovery / number_of_agents  
+- Recovery_per_Visit = Total_Recovery / Total_Visits  
+- Recovery_per_Unique_Customer = Total_Recovery / Unique_Customers  
+Validation:
+- Compare relative efficiency across:
+  - Recovery_per_Visit vs Recovery_per_Unique_Customer  
+  - Observed recovery vs expected proportional output based on activity
+  Expected_Recovery = Total_Visits × (Recovery_per_Unique_Customer)
+Inference:
+If recovery per visit is materially lower than recovery per unique customer, efficiency loss is driven by redundant effort rather than customer-side factors.
+
+This establishes the contradiction: activity increases while effective output per effort is inefficient.
+
+Step 3: Quantify Geographic Utilization Loss
+Source: Geo_Operational_Data.csv  
+Compute:
+- Travel_Time_Share = travel_time_min / (travel_time_min + productive_time_min)  
+Segment:
+- Compare Travel_Time_Share across region_type (Urban vs Rural)  
+- Compute productivity per agent by region_type  
+Validation:
+- Assess whether rural regions exhibit:
+  - Higher travel time share  
+  - Lower productive output per unit time  
+Inference:
+Higher travel burden reduces effective utilization of field capacity.
+
+Step 4: Evaluate Case Allocation Effectiveness
+Source: Case_Allocation.csv + Recovery_Data.csv  
+Join:
+- Map case_id across allocation and recovery datasets  
+Compute:
+- Correlation between priority_score and recovered_flag  
+- Average loan_value for:
+  - assigned cases  
+  - recovered cases  
+- Reassignment_Rate = SUM(reassigned_flag) / total_cases  
+Validation:
+- Assess whether:
+  - priority_score aligns with recovery outcomes  
+  - higher loan_value cases are proportionately recovered  
+  - reassignment frequency is material  
+Inference:
+Weak alignment indicates inefficient allocation of field effort to recovery opportunities.
+
+Step 5: Estimate Non-Productive Effort Share
+Combine outputs from Steps 1 and 3:
+Compute:
+- Non_Productive_Visit_Share = Repeat_Visits / Total_Visits  
+- Non_Productive_Time_Share = Travel_Time_Share  
+Derived:
+- Total_Non_Productive_Effort approximated as:
+Repeat_Visit_Share + Travel_Time_Share (directional assessment, not additive) 
+Validation:
+- Assess whether a substantial portion of total effort is non-productive  
+Inference:
+A large share of operational effort does not translate into recovery output.
+
+Step 6: Attribute Impact Across Drivers (Derived, Not Assumed)
+Estimate contribution of each driver by isolating its effect on recovery inefficiency:
+- Case Allocation Inefficiency
+  - Estimate loss using difference between:
+    - Expected recovery based on loan_value distribution  
+    - Actual recovery outcomes  
+  - Captures impact of misprioritized and under-allocated high-value cases  
+- Geographic Inefficiency
+  - Estimate loss using productivity reduction attributable to:
+    - Higher travel_time share  
+    - Lower productive output in high-travel regions  
+- Duplicate / Low-Quality Visits
+  - Estimate loss using:
+    - Repeat visit share  
+    - Incremental effort that does not generate proportional recovery  
+Normalize contributions:
+- Total impact across drivers = 100%  
+
+Rank drivers based on relative contribution.
+
+Step 7: Reconcile with Total Business Impact
+Aggregate:
+- Estimated inefficiency across all drivers  
+Validate:
+- Total estimated impact aligns with observed business impact range  
+Inference:
+Drivers collectively explain observed decline in recovery efficiency.
+
+Final Synthesis
+Decline in field collection efficiency is driven by inefficient allocation and deployment of field effort, rather than insufficient capacity.
+
+Golden Answer Range
+Operational Metrics
+- Repeat Visit Rate: 25-35%  
+- Coverage Efficiency Gap: ≥20%  
+- Travel Time Share: 45-55%  
+- Rural vs Urban Productivity Gap: ≥30% lower  
+- Reassignment Rate: ≥20%
+
+Productivity Interpretation (No Time Dependency)
+- Recovery per Visit materially lower than Recovery per Unique Customer  
+- Observed recovery inconsistent with proportional increase in activity  
+- Implied efficiency loss consistent with 30-40% productivity gap
+
+Driver Attribution
+- Case Allocation Inefficiency: 40-45% (Primary)  
+- Geographic Inefficiency: 30-35%  
+- Duplicate Effort: 20-25%
+
+Determinism Conditions
+- Primary driver ≥40% AND ≥5 percentage points above next  
+- Driver contributions sum to ~100% (±5%)
+
+Total Impact
+- ₹18-25 Cr annual inefficiency  
+
+Rejection Criteria
+- Failure to satisfy metric thresholds OR  
+- Failure to identify a dominant driver OR  
+- Misranking of primary driver</pre></div>
+  </div>
+  <div id="panel-verifiers" class="panel">
+    <div class="verifier-list">
+      <div class="verifier-item"><span class="v-num">V1</span><span class="v-text">Repeat_Visit_Rate ≥ 25%</span></div>
+      <div class="verifier-item"><span class="v-num">V2</span><span class="v-text">Coverage_Efficiency ≤ 80% (i.e., gap between Total_Visits and Unique_Customers ≥ 20%)</span></div>
+      <div class="verifier-item"><span class="v-num">V3</span><span class="v-text">Total_Visits materially exceed Unique_Customers (duplicate effort present)</span></div>
+      <div class="verifier-item"><span class="v-num">V4</span><span class="v-text">Recovery_per_Visit &lt; Recovery_per_Unique_Customer</span></div>
+      <div class="verifier-item"><span class="v-num">V5</span><span class="v-text">Observed recovery is not proportional to activity (inefficiency in effort utilization)</span></div>
+      <div class="verifier-item"><span class="v-num">V6</span><span class="v-text">Implied productivity gap consistent with ≥30% inefficiency (from effort vs output mismatch)</span></div>
+      <div class="verifier-item"><span class="v-num">V7</span><span class="v-text">Travel_Time_Share ≥ 45%</span></div>
+      <div class="verifier-item"><span class="v-num">V8</span><span class="v-text">Rural productivity ≥ 30% lower than urban productivity</span></div>
+      <div class="verifier-item"><span class="v-num">V9</span><span class="v-text">Correlation between priority_score and recovered_flag is weak or negligible</span></div>
+      <div class="verifier-item"><span class="v-num">V10</span><span class="v-text">Average loan_value of recovered cases ≤ average loan_value of assigned cases (no positive skew)</span></div>
+      <div class="verifier-item"><span class="v-num">V11</span><span class="v-text">Reassignment_Rate ≥ 20%</span></div>
+      <div class="verifier-item"><span class="v-num">V12</span><span class="v-text">Allocation inefficiency contributes ≥ 40% of total impact</span></div>
+      <div class="verifier-item"><span class="v-num">V13</span><span class="v-text">Geographic inefficiency contributes 30–35% of total impact</span></div>
+      <div class="verifier-item"><span class="v-num">V14</span><span class="v-text">Duplicate effort contributes 20–25% of total impact</span></div>
+      <div class="verifier-item"><span class="v-num">V15</span><span class="v-text">Driver contributions sum to ~100% (±5%)</span></div>
+      <div class="verifier-item"><span class="v-num">V16</span><span class="v-text">Exactly one dominant driver identified</span></div>
+      <div class="verifier-item"><span class="v-num">V17</span><span class="v-text">Dominant driver exceeds next driver by ≥ 5 percentage points</span></div>
+      <div class="verifier-item"><span class="v-num">V18</span><span class="v-text">Total estimated impact lies within ₹18–25 Cr</span></div>
+      <div class="verifier-item"><span class="v-num">V19</span><span class="v-text">Driver ranking is: Allocation inefficiency &gt; Geographic inefficiency &gt; Duplicate effort</span></div>
+      <div class="verifier-item"><span class="v-num">V20</span><span class="v-text">All conclusions are derived exclusively from provided datasets without external assumptions</span></div>
+    </div>
+  </div>
+</div>
+<script>
+function setTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+  document.querySelectorAll('.panel').forEach(el => el.classList.toggle('active', el.id === 'panel-' + tab));
+}
+</script>
+</body></html>

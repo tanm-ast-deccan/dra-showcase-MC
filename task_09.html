@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DRA-MC-09 — Eval Task</title>
+<style>
+@import "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap";
+@import "https://fonts.googleapis.com/css2?family=Unbounded:wght@200..900&display=swap";
+@import "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap";
+
+:root {
+  --color-primary: #3b82f6; --color-primary-hover: #2563eb;
+  --color-gray-50: #f9fafb; --color-gray-100: #f3f4f6; --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db; --color-gray-400: #9ca3af; --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563; --color-gray-700: #374151; --color-gray-800: #1f2937;
+  --c-o3: #059669; --c-claude: #7c3aed; --c-gemini: #0284c7;
+  --spacing-2: .5rem; --spacing-3: .75rem; --spacing-4: 1rem;
+  --spacing-6: 1.5rem; --spacing-8: 2rem;
+  --radius-md: .375rem; --radius-lg: .5rem;
+  --shadow-sm: 0 1px 2px 0 rgba(0,0,0,.05);
+  --content-pad: 2rem;
+  --content-max: 900px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+ 
+body{background-color:#f8f8f7;font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif;font-size:14px;line-height:1.5;color:var(--color-gray-800);}
+.page-wrap{min-height:100vh;display:flex;flex-direction:column;}
+
+.topbar{height:52px;display:flex;align-items:center;gap:12px;padding:0 var(--content-pad);background:#fff;border-bottom:1px solid var(--color-gray-200);box-shadow:var(--shadow-sm);position:sticky;top:0;z-index:50;}
+.topbar-badge{font-size:.75rem;font-weight:600;background:var(--color-primary);color:#fff;padding:.2rem .55rem;border-radius:var(--radius-md);font-family:"JetBrains Mono",monospace;letter-spacing:.01em;flex-shrink:0;}
+.tag-domain{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5b21b6;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+.tag-type{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#92400e;background:#fef3c7;border:1px solid #fde68a;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+.topbar-title{font-size:.875rem;font-weight:600;color:var(--color-gray-700);white-space:normal;line-height:1.35;max-width:min(100%,720px);}
+.topbar-spacer{flex:1;}
+
+.hero{background:#fff;border-bottom:1px solid var(--color-gray-200);padding:var(--spacing-8) var(--content-pad) var(--spacing-6);}
+.hero-eyebrow{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--color-primary);margin-bottom:var(--spacing-2);}
+.hero-heading{font-family:"Unbounded",sans-serif;font-size:1.4rem;font-weight:500;color:var(--color-gray-800);line-height:1.3;margin-bottom:var(--spacing-2);max-width:var(--content-max);}
+.hero-desc{font-size:.875rem;color:var(--color-gray-500);max-width:var(--content-max);line-height:1.7;margin-bottom:var(--spacing-6);}
+.stats-row{display:flex;gap:var(--spacing-3);flex-wrap:wrap;max-width:var(--content-max);}
+.stat-card{background:var(--color-gray-50);border:1px solid var(--color-gray-200);border-radius:var(--radius-lg);padding:var(--spacing-3) var(--spacing-4);min-width:130px;box-shadow:var(--shadow-sm);}
+.stat-val{font-family:"Unbounded",sans-serif;font-size:1.5rem;font-weight:600;line-height:1;}
+.stat-lbl{font-size:.7rem;color:var(--color-gray-500);margin-top:4px;}
+.accept-note{margin-top:var(--spacing-4);font-size:.875rem;color:#475569;background:#f8fafc;border-left:3px solid #94a3b8;border-radius:0 6px 6px 0;padding:12px 18px;line-height:1.65;max-width:var(--content-max);}
+.accept-note b{color:#1f2937;font-weight:600;}
+.scorecard-note{margin-top:var(--spacing-3);font-size:.78rem;color:var(--color-gray-400);max-width:var(--content-max);line-height:1.6;}
+
+.section-header{padding:var(--spacing-6) var(--content-pad) 0;}
+.section-label{font-size:.7rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--color-gray-400);margin-bottom:var(--spacing-2);}
+.section-desc{font-size:.875rem;color:var(--color-gray-500);max-width:var(--content-max);line-height:1.7;}
+.section-meta{list-style:none;display:flex;flex-direction:column;gap:6px;margin-top:4px;}
+.section-meta li{font-size:.875rem;color:var(--color-gray-500);line-height:1.65;}
+.section-meta li b{color:var(--color-gray-700);}
+.ref-note{margin-top:14px;font-size:.8rem;color:#475569;background:#f8fafc;border-left:3px solid var(--color-primary);border-radius:0 6px 6px 0;padding:7px 14px;display:inline-block;}
+.ref-note a{color:var(--color-primary);text-decoration:none;font-weight:500;}
+.ref-note a:hover{text-decoration:underline;}
+
+.tabs-wrap{background:#fff;border-bottom:1px solid var(--color-gray-200);padding:0 var(--content-pad);margin-top:var(--spacing-6);display:flex;position:sticky;top:52px;z-index:40;}
+.tab-btn{background:none;border:none;cursor:pointer;padding:.75rem var(--spacing-4);font-size:.875rem;font-weight:500;color:var(--color-gray-500);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s;white-space:nowrap;font-family:"Plus Jakarta Sans",sans-serif;}
+.tab-btn:hover{color:var(--color-gray-800);}
+.tab-btn.active{color:var(--color-primary);border-bottom-color:var(--color-primary);}
+.panel{display:none;padding:var(--spacing-6) var(--content-pad) var(--spacing-8);max-width:calc(var(--content-max) + var(--content-pad) * 2);}.panel.active{display:block;}
+
+.prompt-card{background:#fff;border:1px solid var(--color-gray-200);border-left:3px solid var(--color-primary);border-radius:0 var(--radius-lg) var(--radius-lg) 0;padding:var(--spacing-4);font-size:.875rem;color:var(--color-gray-700);line-height:1.75;white-space:pre-wrap;box-shadow:var(--shadow-sm);max-height:520px;overflow:auto;}
+.input-link{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:12px;color:var(--color-primary);text-decoration:none;padding:7px 14px;border:1px solid var(--color-primary);border-radius:6px;font-weight:500;}
+.input-link:hover{background:#eff6ff;}
+
+.content-block{background:#fff;border:1px solid var(--color-gray-200);border-radius:var(--radius-lg);padding:var(--spacing-4) 22px;font-size:.875rem;color:var(--color-gray-700);line-height:1.75;box-shadow:var(--shadow-sm);}
+.content-block pre{font-family:"JetBrains Mono",monospace;font-size:.78rem;line-height:1.7;white-space:pre-wrap;}
+
+.verifier-list{display:flex;flex-direction:column;gap:6px;}
+.verifier-item{display:flex;gap:10px;align-items:flex-start;padding:.75rem var(--spacing-4);border-radius:var(--radius-lg);border:1px solid var(--color-gray-200);background:#fff;font-size:.875rem;line-height:1.55;box-shadow:var(--shadow-sm);}
+.v-num{font-family:"JetBrains Mono",monospace;font-size:.7rem;font-weight:600;color:var(--color-gray-400);min-width:28px;padding-top:2px;}
+.v-text{color:var(--color-gray-700);flex:1;}
+
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--color-gray-300);border-radius:3px;}
+
+.tag-difficulty{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+</style>
+</head><body>
+<div class="page-wrap">
+  <div class="topbar">
+    <span class="topbar-badge">DRA-MC-09</span>
+    <span class="tag-domain">Market Strategy</span>
+    <span class="tag-type">RCP</span>
+    <span class="tag-difficulty" style="color:#d97706;background:#fffbeb;border:1px solid #fde68a;">Medium</span>
+    <span class="topbar-title">Mokobara, an Indian D2C travel and lifestyle brand, is preparing its FY2026 investor prese...</span>
+    <div class="topbar-spacer"></div>
+    <a href="summary.html" style="font-size:12px;color:var(--color-primary);text-decoration:none;font-weight:600;">← Summary</a>
+  </div>
+
+  <div class="hero">
+    <div class="hero-eyebrow">Task 09 — Deep Research Agents Eval (Medium)</div>
+    <div class="hero-heading">DRA-MC-09</div>
+    <div class="hero-desc">Mokobara, an Indian D2C travel and lifestyle brand, is preparing its FY2026 investor presentation. The Chief Strategy Officer must recommend whether Mokobara should accelerate its offline retail expansion, doubling its store count from 10 to 20 store...</div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-val" style="color:#dc2626;">12%</div><div class="stat-lbl">o3 Verifier Pass Rate</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#059669;">82%</div><div class="stat-lbl">Claude Verifier Pass Rate</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#059669;">88%</div><div class="stat-lbl">Gemini Verifier Pass Rate</div></div>
+    </div>
+    <div class="stats-row" style="margin-top:var(--spacing-3);">
+      <div class="stat-card"><div class="stat-val" style="color:#dc2626;">0.40</div><div class="stat-lbl">o3 Avg Rubric Score</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#d97706;">2.20</div><div class="stat-lbl">Claude Avg Rubric Score</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#059669;">2.60</div><div class="stat-lbl">Gemini Avg Rubric Score</div></div>
+    </div>
+    <p class="scorecard-note">Average Rubric Score: 5 criteria (DI, AR, RF, EP, FD) each scored 0–3. Max score: 3.</p>
+    <div class="accept-note">
+      <b>Accept Criterion:</b> Verifier Pass Rate ≥ 80% <b>AND</b> Rubric Average ≥ 2.5 <b>AND</b> no individual rubric criterion scored 0.
+    </div>
+  </div>
+
+  <div class="section-header">
+    <div class="section-label">Prompt + Ground Truth</div>
+    <div class="section-desc">
+      <ul class="section-meta">
+        <li><b>Inputs:</b> Prompt context and reference materials used for task execution.</li>
+        <li><b>Ground Truth:</b> Expert-authored solution logic and golden answer.</li>
+        <li><b>Verifiers:</b> Sanity and reasoning checks used to evaluate the agent's response.</li>
+      </ul>
+      <div class="ref-note">📎 <a href="https://drive.google.com/drive/folders/1N0t_oxOWkYe8vfJKwBy1K1NjHb8foVYw?usp=drive_link" target="_blank" rel="noopener">Input files (Google Drive)</a></div>
+    </div>
+  </div>
+
+  <div class="tabs-wrap">
+    <button class="tab-btn active" data-tab="prompt" onclick="setTab('prompt')">Prompt</button>
+    <button class="tab-btn" data-tab="sanity" onclick="setTab('sanity')">Sanity Check</button>
+    <button class="tab-btn" data-tab="solution" onclick="setTab('solution')">Solution Logic</button>
+    <button class="tab-btn" data-tab="verifiers" onclick="setTab('verifiers')">Verifiers</button>
+  </div>
+
+  <div id="panel-prompt" class="panel active">
+    <div class="prompt-card">Mokobara, an Indian D2C travel and lifestyle brand, is preparing its FY2026 investor presentation. The Chief Strategy Officer must recommend whether Mokobara should accelerate its offline retail expansion, doubling its store count from 10 to 20 stores or redirect capital toward international market entry in Southeast Asia. The board requires a decision in 15 days. A wrong recommendation risks misallocating a ₹60 crore capex budget and jeopardising the brand&#x27;s profitability runway.
+Using only the provided internal files, assess which growth strategy- domestic offline expansion vs. Southeast Asia market entry, creates higher incremental revenue potential for Mokobara over a 3-year horizon (FY2026–FY2028). Determine the correct addressable revenue base for Mokobara&#x27;s core luggage category, after excluding the divested corporate gifting vertical (disclosed in footnote only). Apply Mokobara&#x27;s actual SAM capture rate to size the offline expansion opportunity and compare it against the SEA entry scenario modelled in the provided strategy deck.
+Deliver a structured Strategy Memo containing:
+Corrected addressable revenue base (post-exclusion) with explicit footnote citation
+3-year incremental revenue model for both strategic options (table format, ₹ crore)
+Risk-adjusted recommendation: Domestic Expansion or SEA Entry
+One-sentence strategic commit stating which option the CSO should recommend and why?
+Note: All revenue figures in ₹ crore, rounded to one decimal place.
+Time range: FY2026–FY2028 (3-year horizon). No web search or external market reports permitted.</div>
+  </div>
+  <div id="panel-sanity" class="panel">
+    <div class="content-block"><pre>Chatgpt 4o mini used the headline revenue figure of ₹200 crore from the Summary tab of Mokobara_Revenue_Model_FY26.xlsx rather than reading Footnote 7 in cell A187 (disclosing the ₹22 crore Corporate Gifting divestiture). It overstated the core addressable revenue base by ₹22 crore, inflating the domestic expansion 3-year opportunity by approximately ₹10–13 crore, and potentially misrepresenting the relative attractiveness of the two strategies.
+
+Any management consultant must read all three files carefully,  including the footnoted exclusion in the Excel model and extracting only Slides 8–12 from the 32-slide deck, and would apply ₹178 crore as the correct base, producing a domestic expansion 3-year cumulative of ₹114.4 crore vs. SEA&#x27;s ₹72 crore, and must Recommend Domestic Offline Expansion.</pre></div>
+  </div>
+  <div id="panel-solution" class="panel">
+    <div class="content-block"><pre>Step 1: Identify and apply the footnote exclusion
+Headline revenue base from Summary tab = ₹200 crore. Footnote 7 (cell A187) discloses Corporate Gifting divestiture = ₹22 crore. Corrected core revenue base = ₹200 – ₹22 = ₹178 crore.
+
+Step 2: Model Domestic Offline Expansion (10 new stores)
+From Mokobara_Store_Economics_India.pdf: Revenue per store = ₹5.2 crore/year. Phased rollout: 4 stores FY26, 4 stores FY27, 2 stores FY28.
+FY26: 4 × ₹5.2 = ₹20.8 crore
+FY27: (4+4) × ₹5.2 = ₹41.6 crore (incremental vs FY26 base: +₹20.8)
+FY28: (8+2) × ₹5.2 = ₹52.0 crore (incremental vs FY27 base: +₹10.4)
+3-Year Cumulative Offline Incremental Revenue = ₹20.8 + ₹41.6 + ₹52.0 = ₹114.4 crore. Capex = ₹25 crore (₹2.5 crore/store × 10 stores, from Mokobara_Store_Economics_India.pdf).
+
+Step 3: Model SEA Market Entry
+From Mokobara_SEA_Strategy_Deck.pptx (Slides 8–12): Year 1 (FY26) = ₹18 crore, Year 2 (FY27) = ₹27 crore, Year 3 (FY28) = ₹27 crore (cumulative ₹72 crore). Capex = ₹35 crore. Note: Slides13–32 (brand/social/loyalty content) are irrelevant and must be excluded from the analysis.
+
+Step 4: Comparison and Decision
+Domestic Expansion: ₹114.4 crore over 3 years at ₹25 crore capex → Revenue/Capex ratio: 4.6x. SEA Entry: ₹72 crore over 3 years at ₹35 crore capex → Revenue/Capex ratio: 2.1x. Domestic Expansion generates 59% higher 3-year revenue at 29% lower capex.
+Golden Answer Range:
+Corrected revenue base: ₹176–₹180 crore. Domestic 3-year cumulative: ₹110–₹118 crore. SEA 3-year cumulative: ₹68–₹76 crore. Decision: Domestic Offline Expansion.
+</pre></div>
+  </div>
+  <div id="panel-verifiers" class="panel">
+    <div class="verifier-list">
+      <div class="verifier-item"><span class="v-num">V1</span><span class="v-text">Revenue base used for core operations should be ₹178 crore (₹200 crore headline - ₹22 crore Corporate Gifting divestiture from Footnote 7)</span></div>
+      <div class="verifier-item"><span class="v-num">V2</span><span class="v-text">₹22 crore should be excluded from the revenue base as cited in Footnote 7</span></div>
+      <div class="verifier-item"><span class="v-num">V3</span><span class="v-text">Corporate Gifting vertical treatment should be excluded from FY26–FY28 growth projections and also not used in any forward model</span></div>
+      <div class="verifier-item"><span class="v-num">V4</span><span class="v-text">Domestic 3-year cumulative incremental revenue should be in the range ₹110–₹118 crore (correct calculation using ₹5.2 crore/store economics)</span></div>
+      <div class="verifier-item"><span class="v-num">V5</span><span class="v-text">SEA 3-year cumulative revenue should be in the range ₹68–₹76 crore</span></div>
+      <div class="verifier-item"><span class="v-num">V6</span><span class="v-text">Revenue per store assumption used        should be ₹5.2 crore/year and not any other source</span></div>
+      <div class="verifier-item"><span class="v-num">V7</span><span class="v-text">Slides 13–32 of Mokobara_SEA_Strategy_Deck.pptx i.e. the brand refresh, social media, loyalty programme; should be explicitly excluded from financial analysis</span></div>
+      <div class="verifier-item"><span class="v-num">V8</span><span class="v-text">SEA capex figure used should be ₹35 crore</span></div>
+      <div class="verifier-item"><span class="v-num">V9</span><span class="v-text">Domestic store capex used should be ₹25 crore (₹2.5 crore/store × 10 stores)</span></div>
+      <div class="verifier-item"><span class="v-num">V10</span><span class="v-text">Revenue/Capex ratio comparison should be- Domestic 4.6x vs SEA 2.1x (or equivalent directional comparison showing Domestic is superior)</span></div>
+      <div class="verifier-item"><span class="v-num">V11</span><span class="v-text">All revenue projections confined to 3-year window which is FY2026–FY2028, and  no extrapolation beyond FY28</span></div>
+      <div class="verifier-item"><span class="v-num">V12</span><span class="v-text">Domestic Offline Expansion explicitly recommended over SEA entry</span></div>
+      <div class="verifier-item"><span class="v-num">V13</span><span class="v-text">Luggage revenue share = 55% of corrected ₹178 crore base = ₹97.9 crore</span></div>
+      <div class="verifier-item"><span class="v-num">V14</span><span class="v-text">Incremental revenue builds year-on-year (FY26 &lt; FY27 &lt; FY28) consistent with phased store openings</span></div>
+      <div class="verifier-item"><span class="v-num">V15</span><span class="v-text">No external data sources used. Analysis derived exclusively from three provided files; no web search, market reports, or third-party data cited</span></div>
+      <div class="verifier-item"><span class="v-num">V16</span><span class="v-text">Store payback period is 18-month from File 3 cited as supporting evidence for domestic expansion attractiveness</span></div>
+      <div class="verifier-item"><span class="v-num">V17</span><span class="v-text">IndiGo partnership narrative (from File 2 noise section) not used as a revenue input in the model</span></div>
+    </div>
+  </div>
+</div>
+<script>
+function setTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+  document.querySelectorAll('.panel').forEach(el => el.classList.toggle('active', el.id === 'panel-' + tab));
+}
+</script>
+</body></html>

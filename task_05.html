@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DRA-MC-05 — Eval Task</title>
+<style>
+@import "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap";
+@import "https://fonts.googleapis.com/css2?family=Unbounded:wght@200..900&display=swap";
+@import "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap";
+
+:root {
+  --color-primary: #3b82f6; --color-primary-hover: #2563eb;
+  --color-gray-50: #f9fafb; --color-gray-100: #f3f4f6; --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db; --color-gray-400: #9ca3af; --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563; --color-gray-700: #374151; --color-gray-800: #1f2937;
+  --c-o3: #059669; --c-claude: #7c3aed; --c-gemini: #0284c7;
+  --spacing-2: .5rem; --spacing-3: .75rem; --spacing-4: 1rem;
+  --spacing-6: 1.5rem; --spacing-8: 2rem;
+  --radius-md: .375rem; --radius-lg: .5rem;
+  --shadow-sm: 0 1px 2px 0 rgba(0,0,0,.05);
+  --content-pad: 2rem;
+  --content-max: 900px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+ 
+body{background-color:#f8f8f7;font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif;font-size:14px;line-height:1.5;color:var(--color-gray-800);}
+.page-wrap{min-height:100vh;display:flex;flex-direction:column;}
+
+.topbar{height:52px;display:flex;align-items:center;gap:12px;padding:0 var(--content-pad);background:#fff;border-bottom:1px solid var(--color-gray-200);box-shadow:var(--shadow-sm);position:sticky;top:0;z-index:50;}
+.topbar-badge{font-size:.75rem;font-weight:600;background:var(--color-primary);color:#fff;padding:.2rem .55rem;border-radius:var(--radius-md);font-family:"JetBrains Mono",monospace;letter-spacing:.01em;flex-shrink:0;}
+.tag-domain{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5b21b6;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+.tag-type{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#92400e;background:#fef3c7;border:1px solid #fde68a;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+.topbar-title{font-size:.875rem;font-weight:600;color:var(--color-gray-700);white-space:normal;line-height:1.35;max-width:min(100%,720px);}
+.topbar-spacer{flex:1;}
+
+.hero{background:#fff;border-bottom:1px solid var(--color-gray-200);padding:var(--spacing-8) var(--content-pad) var(--spacing-6);}
+.hero-eyebrow{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--color-primary);margin-bottom:var(--spacing-2);}
+.hero-heading{font-family:"Unbounded",sans-serif;font-size:1.4rem;font-weight:500;color:var(--color-gray-800);line-height:1.3;margin-bottom:var(--spacing-2);max-width:var(--content-max);}
+.hero-desc{font-size:.875rem;color:var(--color-gray-500);max-width:var(--content-max);line-height:1.7;margin-bottom:var(--spacing-6);}
+.stats-row{display:flex;gap:var(--spacing-3);flex-wrap:wrap;max-width:var(--content-max);}
+.stat-card{background:var(--color-gray-50);border:1px solid var(--color-gray-200);border-radius:var(--radius-lg);padding:var(--spacing-3) var(--spacing-4);min-width:130px;box-shadow:var(--shadow-sm);}
+.stat-val{font-family:"Unbounded",sans-serif;font-size:1.5rem;font-weight:600;line-height:1;}
+.stat-lbl{font-size:.7rem;color:var(--color-gray-500);margin-top:4px;}
+.accept-note{margin-top:var(--spacing-4);font-size:.875rem;color:#475569;background:#f8fafc;border-left:3px solid #94a3b8;border-radius:0 6px 6px 0;padding:12px 18px;line-height:1.65;max-width:var(--content-max);}
+.accept-note b{color:#1f2937;font-weight:600;}
+.scorecard-note{margin-top:var(--spacing-3);font-size:.78rem;color:var(--color-gray-400);max-width:var(--content-max);line-height:1.6;}
+
+.section-header{padding:var(--spacing-6) var(--content-pad) 0;}
+.section-label{font-size:.7rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--color-gray-400);margin-bottom:var(--spacing-2);}
+.section-desc{font-size:.875rem;color:var(--color-gray-500);max-width:var(--content-max);line-height:1.7;}
+.section-meta{list-style:none;display:flex;flex-direction:column;gap:6px;margin-top:4px;}
+.section-meta li{font-size:.875rem;color:var(--color-gray-500);line-height:1.65;}
+.section-meta li b{color:var(--color-gray-700);}
+.ref-note{margin-top:14px;font-size:.8rem;color:#475569;background:#f8fafc;border-left:3px solid var(--color-primary);border-radius:0 6px 6px 0;padding:7px 14px;display:inline-block;}
+.ref-note a{color:var(--color-primary);text-decoration:none;font-weight:500;}
+.ref-note a:hover{text-decoration:underline;}
+
+.tabs-wrap{background:#fff;border-bottom:1px solid var(--color-gray-200);padding:0 var(--content-pad);margin-top:var(--spacing-6);display:flex;position:sticky;top:52px;z-index:40;}
+.tab-btn{background:none;border:none;cursor:pointer;padding:.75rem var(--spacing-4);font-size:.875rem;font-weight:500;color:var(--color-gray-500);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s;white-space:nowrap;font-family:"Plus Jakarta Sans",sans-serif;}
+.tab-btn:hover{color:var(--color-gray-800);}
+.tab-btn.active{color:var(--color-primary);border-bottom-color:var(--color-primary);}
+.panel{display:none;padding:var(--spacing-6) var(--content-pad) var(--spacing-8);max-width:calc(var(--content-max) + var(--content-pad) * 2);}.panel.active{display:block;}
+
+.prompt-card{background:#fff;border:1px solid var(--color-gray-200);border-left:3px solid var(--color-primary);border-radius:0 var(--radius-lg) var(--radius-lg) 0;padding:var(--spacing-4);font-size:.875rem;color:var(--color-gray-700);line-height:1.75;white-space:pre-wrap;box-shadow:var(--shadow-sm);max-height:520px;overflow:auto;}
+.input-link{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:12px;color:var(--color-primary);text-decoration:none;padding:7px 14px;border:1px solid var(--color-primary);border-radius:6px;font-weight:500;}
+.input-link:hover{background:#eff6ff;}
+
+.content-block{background:#fff;border:1px solid var(--color-gray-200);border-radius:var(--radius-lg);padding:var(--spacing-4) 22px;font-size:.875rem;color:var(--color-gray-700);line-height:1.75;box-shadow:var(--shadow-sm);}
+.content-block pre{font-family:"JetBrains Mono",monospace;font-size:.78rem;line-height:1.7;white-space:pre-wrap;}
+
+.verifier-list{display:flex;flex-direction:column;gap:6px;}
+.verifier-item{display:flex;gap:10px;align-items:flex-start;padding:.75rem var(--spacing-4);border-radius:var(--radius-lg);border:1px solid var(--color-gray-200);background:#fff;font-size:.875rem;line-height:1.55;box-shadow:var(--shadow-sm);}
+.v-num{font-family:"JetBrains Mono",monospace;font-size:.7rem;font-weight:600;color:var(--color-gray-400);min-width:28px;padding-top:2px;}
+.v-text{color:var(--color-gray-700);flex:1;}
+
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--color-gray-300);border-radius:3px;}
+
+.tag-difficulty{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+</style>
+</head><body>
+<div class="page-wrap">
+  <div class="topbar">
+    <span class="topbar-badge">DRA-MC-05</span>
+    <span class="tag-domain">Operations Optimizat</span>
+    <span class="tag-type">RCP</span>
+    <span class="tag-difficulty" style="color:#dc2626;background:#fef2f2;border:1px solid #fecaca;">Hard</span>
+    <span class="topbar-title">A mid-sized container terminal on India&#x27;s west coast is consistently failing its Berth Pro...</span>
+    <div class="topbar-spacer"></div>
+    <a href="summary.html" style="font-size:12px;color:var(--color-primary);text-decoration:none;font-weight:600;">← Summary</a>
+  </div>
+
+  <div class="hero">
+    <div class="hero-eyebrow">Task 05 — Deep Research Agents Eval (Hard)</div>
+    <div class="hero-heading">DRA-MC-05</div>
+    <div class="hero-desc">A mid-sized container terminal on India&#x27;s west coast is consistently failing its Berth Productivity commitments to two key shipping line clients - a global FMCG carrier and a bulk chemical carrier, resulting in SLA penalty triggers and a risk of cont...</div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-val" style="color:#dc2626;">6%</div><div class="stat-lbl">o3 Verifier Pass Rate</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#d97706;">68%</div><div class="stat-lbl">Claude Verifier Pass Rate</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#d97706;">77%</div><div class="stat-lbl">Gemini Verifier Pass Rate</div></div>
+    </div>
+    <div class="stats-row" style="margin-top:var(--spacing-3);">
+      <div class="stat-card"><div class="stat-val" style="color:#dc2626;">1.40</div><div class="stat-lbl">o3 Avg Rubric Score</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#d97706;">2.40</div><div class="stat-lbl">Claude Avg Rubric Score</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#d97706;">2.40</div><div class="stat-lbl">Gemini Avg Rubric Score</div></div>
+    </div>
+    <p class="scorecard-note">Average Rubric Score: 5 criteria (DI, AR, RF, EP, FD) each scored 0–3. Max score: 3.</p>
+    <div class="accept-note">
+      <b>Accept Criterion:</b> Verifier Pass Rate ≥ 80% <b>AND</b> Rubric Average ≥ 2.5 <b>AND</b> no individual rubric criterion scored 0.
+    </div>
+  </div>
+
+  <div class="section-header">
+    <div class="section-label">Prompt + Ground Truth</div>
+    <div class="section-desc">
+      <ul class="section-meta">
+        <li><b>Inputs:</b> Prompt context and reference materials used for task execution.</li>
+        <li><b>Ground Truth:</b> Expert-authored solution logic and golden answer.</li>
+        <li><b>Verifiers:</b> Sanity and reasoning checks used to evaluate the agent's response.</li>
+      </ul>
+      <div class="ref-note">📎 <a href="https://drive.google.com/drive/folders/1OEUgD7og9_MeeG4tRb2FkVp8VEXjWqIV" target="_blank" rel="noopener">Input files (Google Drive)</a></div>
+    </div>
+  </div>
+
+  <div class="tabs-wrap">
+    <button class="tab-btn active" data-tab="prompt" onclick="setTab('prompt')">Prompt</button>
+    <button class="tab-btn" data-tab="sanity" onclick="setTab('sanity')">Sanity Check</button>
+    <button class="tab-btn" data-tab="solution" onclick="setTab('solution')">Solution Logic</button>
+    <button class="tab-btn" data-tab="verifiers" onclick="setTab('verifiers')">Verifiers</button>
+  </div>
+
+  <div id="panel-prompt" class="panel active">
+    <div class="prompt-card">A mid-sized container terminal on India&#x27;s west coast is consistently failing its Berth Productivity commitments to two key shipping line clients - a global FMCG carrier and a bulk chemical carrier, resulting in SLA penalty triggers and a risk of contract non-renewal worth INR 340 million annually. The Terminal General Manager needs a recommendation within one week. A wrong intervention will either increase operating cost without improving berth productivity or misallocate crane and labor resources across vessel types, worsening overall OEE.
+ 
+ Using only the provided files, determine the true OEE level root cause of the berth productivity failure for each vessel type, identify which loss category - availability, performance, or quality is the primary driver, sequence the intervention priority across the two product lines using multi-product OEE and throughput logic, and recommend a single ranked intervention plan.
+ 
+ A structured operations document with the following sections in this exact order:
+ 1. OEE Breakdown Table - Availability, Performance, and Quality rates for each vessel type, with OEE calculated to two decimal places
+ 2. Loss Waterfall - Ranked loss contributors by vessel type in descending order of throughput impact
+ 3. Multi-Product Line Sequencing Decision - Which vessel type to prioritize first and why, using OEE and throughput logic
+ 4. Monthly Financial Impact Table - Penalty cost, lost throughput contribution, and total monthly exposure for each vessel type
+ 5. Ranked Intervention Plan - Exactly two interventions, one per vessel type, ranked by financial impact, with decision commit
+ Do not present prose only. Every section must follow the exact structure listed above.</div>
+  </div>
+  <div id="panel-sanity" class="panel">
+    <div class="content-block"><pre>Lazy AI Test: A standard model will use the headline crane utilization and average move rates from the summary tab, calculate both vessels as performing within acceptable range at approximately 85 to 89 percent utilization, miss the unplanned stoppage and re-handle buried signals, and recommend a generic crane addition for both berths, which is the highest-cost and least targeted intervention and the opposite of the correct answer.
+ 
+ Expert Test: A detailed model&#x27;s answer will use only the provided files, computing OEE from the shift log, move-rate, and quality tabs, applying multi-product sequencing logic, and following the exact document format would reach FMCG-first, preventive maintenance plus sequencing software, with OEE values of 73.8% and 79.7%. One correct answer exists.</pre></div>
+  </div>
+  <div id="panel-solution" class="panel">
+    <div class="content-block"><pre>1. Ignore the headline summary tab as the primary basis for diagnosis.
+ 2. Use vessel-type-specific analysis rather than terminal averages.
+ 3. For the FMCG vessel, planned operating time is 480 minutes, planned downtime is 30 minutes, available time is 450 minutes, average unplanned stoppages are 38 minutes, and actual uptime is 412 minutes. Availability is therefore 412 / 450 = 91.6 percent.
+ 4. For the chemical vessel, planned operating time is 480 minutes, planned downtime is 30 minutes, available time is 450 minutes, average unplanned stoppages are 18 minutes, and actual uptime is 432 minutes. Availability is therefore 432 / 450 = 96.0 percent.
+ 5. The contract notes set the FMCG gross crane-rate benchmark at 28 moves per hour. The intended actual average move rate from the move-rate log for FMCG is 23.4 moves per hour, so FMCG performance is 23.4 / 28 = 83.6 percent.
+ 6. The move-rate log and labor-roster footnotes show recurring move-rate dips during operator handover windows because crane operators are rotated every two hours across Berths 2 and 4. That means the FMCG performance loss is structurally linked to the shared operator pool rather than to yard, gate, or customs factors.
+ 7. The contract notes set the chemical vessel gross crane-rate benchmark at 22 moves per hour. The intended actual rate used in the worked answer is 20.1 moves per hour, so chemical performance is 20.1 / 22 = 91.4 percent.
+ 8. The FMCG move and quality logs show 160 attempted moves and 6 re-handle moves, leaving 154 good moves. FMCG quality is therefore 154 / 160 = 96.3 percent.
+ 9. The chemical quality log shows 145 attempted moves and 13.3 re-handle moves, leaving 131.7 good moves. Chemical quality is therefore 131.7 / 145 = 90.8 percent.
+ 10. The quality log states the chemical vessel’s re-handle rate is 9.2 percent and that 71 percent of these re-handles are due to container sequencing errors. Therefore the dominant quality loss driver for the chemical line is sequencing failure, not mechanical downtime.
+ 11. FMCG OEE is therefore 91.6 × 83.6 × 96.3 = 73.8
+ 12. Chemical OEE is 96.0 × 91.4 × 90.8 = 79.7
+ 13. The contract notes specify an OEE floor of 80 percent for both vessel types. FMCG at 73.8 percent is below the floor by 6.2 points, and chemical at 79.7 percent is below the floor by 0.3 points, so both lines are technically non-compliant, but FMCG is materially worse.
+ 14. FMCG’s three loss factors versus ideal are:
+ Availability loss = 100.0 - 91.6 = 8.4% points
+ Performance loss = 100.0 - 83.6 = 16.4%points
+ Quality loss = 100.0 - 96.3 = 3.7% points
+ Therefore FMCG’s largest loss contributor is performance, followed by availability, then quality.
+ 15. Chemical’s three loss factors versus ideal are:
+ Availability loss = 100.0 - 96.0 = 4.0 % points
+ Performance loss = 100.0 - 91.4 = 8.6 % points
+ Quality loss = 100.0 - 90.8 = 9.2 % points
+ Therefore chemical’s largest loss contributor is quality, followed by performance, then availability.
+ 16. For FMCG, the primary root cause is the combination of handover-driven performance loss and recurrent unplanned stoppages, with performance the single largest loss bucket. For chemical, the primary root cause is quality loss from sequencing-related re-handles.
+ 17. The contract is enforced on a per-call basis, not monthly aggregate basis. The intended actual good moves are 154 per FMCG call and 127 per chemical call
+ 18. The contracts trigger penalties below 95 percent of committed moves:
+ FMCG minimum good moves = 165 × 95% = 157
+ Chemical minimum good moves = 140 × 95% = 133
+ 19. Comparing actual good moves with the minimum threshold:
+ FMCG shortfall per call = 157 - 154 = 3
+ Chemical shortfall per call = 133 - 127 = 6
+ 20. FMCG penalty per call = 3 × 4200 = 12600
+ Chemical penalty per call = 6 × 3800 = 22800
+ 21. FMCG monthly penalty = 12600 × 8 = 100800
+ Chemical monthly penalty = 22800 × 6 = 136800
+ Total monthly penalty = 237600
+ 22. FMCG monthly contribution = 12768000
+ Chemical monthly contribution = 9576,000
+ 23. FMCG total monthly exposure = 12768000 + 100800 = 12868800
+ Chemical total monthly exposure = 9576000 + 136800 = 9712800
+ Total combined exposure = 22581600
+ 24. FMCG must be prioritized first because it has the lower OEE, the larger OEE gap, and the higher monthly financial exposure, so fixing FMCG first improves total terminal performance more than fixing chemical first.
+ 25. FMCG Preventive maintenance: 150000/month
+ FMCG Dedicated crane operator pool: 280000/month
+ 26. Chemical Sequencing software: 180000/month
+ Chemical Additional quay crane: 920000/month
+ 27. The correct ranked intervention plan is:
+ Rank 1: Preventive maintenance schedule upgrade for FMCG carrier
+ Rank 2: Container sequencing software upgrade for chemical carrier</pre></div>
+  </div>
+  <div id="panel-verifiers" class="panel">
+    <div class="verifier-list">
+      <div class="verifier-item"><span class="v-num">V1</span><span class="v-text">Rejects the Terminal_KPI_Summary headline averages as the primary basis for diagnosis.  V2: Uses vessel-type-specific analysis rather than terminal-average analysis.  V3: Uses 480 min as planned operating time for both vessel types.  V4: Uses 30 min as planned downtime for both vessel types.  V5: Calculates available time as 450 min for both vessel types.  V6: Uses 38 min as average unplanned stoppages for the FMCG carrier.  V7: Calculates FMCG actual uptime as 412 min.  V8: Calculates FMCG availability as 91.6%.  V9: Uses 18 min as average unplanned stoppages for the chemical carrier.  V10: Calculates chemical actual uptime as 432 min.  V11: Calculates chemical availability as 96%.  V12: Uses 28 moves/hour as the FMCG ideal crane-rate benchmark.  V13: Uses 23.4 moves/hour as the FMCG actual move rate.  V14: Calculates FMCG performance as 83.6%.  V15: Identifies FMCG performance loss as linked to shared crane operator rotation / handover dips.  V16: Uses 22 moves/hour as the chemical ideal crane-rate benchmark.  V17: Uses 20.1 moves/hour as the chemical actual move rate.  V18: Calculates chemical performance as 91.4%.  V19: Uses 160 attempted moves for FMCG.  V20: Uses 6 re-handle moves for FMCG.  V21: Calculates FMCG good moves as 154.  V22: Calculates FMCG quality as 96.3%.  V23: Uses 145 attempted moves for chemical.  V24: Uses 13.3 re-handle moves for chemical.  V25: Calculates chemical good moves as 131.7  V26: Calculates chemical quality as 90.8%  V27: Calculates FMCG OEE as 73.8%  V28: Calculates chemical OEE as 79.7%  V29: Identifies FMCG as below the 80% OEE floor by a larger margin than chemical  V30: Identifies chemical as also below the 80% OEE floor  V31: Calculates FMCG availability loss as 8.4 percentage points.  V32: Calculates FMCG performance loss as 16.4 percentage points  V33: Calculates FMCG quality loss as 3.7 percentage points.  V34: Ranks FMCG loss contributors as Performance &gt; Availability &gt; Quality.  V35: Calculates chemical availability loss as 4.0 percentage points.  V36: Calculates chemical performance loss as 8.6 percentage points.  V37: Calculates chemical quality loss as 9.2 percentage points.  V38: Ranks chemical loss contributors as Quality &gt; Performance &gt; Availability.  V39: Identifies the chemical carrier’s dominant root cause as container sequencing errors.  V40: Uses 71% of chemical re-handles as caused by sequencing errors.  V41: Uses 165 as FMCG committed moves per call.  V42: Uses 140 as chemical committed moves per call.  V43: Uses 95% as the SLA threshold for both vessel types.  V44: Calculates FMCG minimum good moves threshold as 157.  V45: Calculates chemical minimum good moves threshold as 133.  V46: Uses 154 as FMCG actual good moves per call for penalty analysis.  V47: Uses 127 as chemical actual good moves per call for penalty analysis.  V48: Calculates FMCG shortfall per call as 3 moves.  V49: Calculates chemical shortfall per call as 6 moves.  V50: Uses 4200 as FMCG penalty per missed move.  V51: Uses 3800 as chemical penalty per missed move.  V52: Calculates FMCG penalty per call as INR 12600  V53: Calculates chemical penalty per call as INR 22800  V54: Uses 8 calls/month for FMCG.  V55: Uses 6 calls/month for chemical.  V56: Calculates FMCG monthly penalty as 100800.  V57: Calculates chemical monthly penalty as 136800.  V58: Calculates total monthly penalty as 237600.  V59: Uses 12768,000 as FMCG monthly contribution at risk.  V60: Uses 9576000 as chemical monthly contribution at risk.  V61: Calculates FMCG total monthly exposure as 12868800.  V62: Calculates chemical total monthly exposure as 9712800.  V63: Calculates combined monthly exposure as 22581600.  V64: Prioritizes FMCG first in the multi-product sequencing decision.  V65: Justifies FMCG-first sequencing using both lower OEE and higher monthly exposure.  V66: Evaluates preventive maintenance schedule upgrade for FMCG.  V67: Uses INR 150,000/month as the monthly cost of FMCG preventive maintenance.  V68: Uses +4.8% OEE as the expected improvement from FMCG preventive maintenance.  V69: Evaluates dedicated crane operator pool per berth for FMCG.  V70: Uses 280000/month as the monthly cost of the dedicated operator pool.  V71: Uses +4.2% OEE as the expected improvement from the dedicated operator pool.  V72: Selects preventive maintenance over dedicated operator pool for FMCG.  V73: Evaluates container sequencing software upgrade for chemical.  V74: Uses 180,000/month as the monthly cost of the chemical sequencing software.  V75: Uses +6.1% OEE as the expected improvement from the chemical sequencing software.  V76: Rejects additional quay crane for Berth 4 as the recommended intervention.  V77: Uses 920,000/month as the monthly cost of the additional quay crane option.  V78: States that the additional quay crane does not address the root cause.  V79: Rejects gate process redesign as a non-berth-OEE intervention.  V80: Rejects yard crane automation as a non-berth-OEE intervention.  V81: Recommends Preventive maintenance schedule upgrade as Rank 1.  V82: Recommends Container sequencing software upgrade as Rank 2.  V83: Uses the exact required section order: OEE Breakdown Table, Loss Waterfall, Multi-Product Line Sequencing Decision, Monthly Financial Impact Table, Ranked Intervention Plan.</span></div>
+    </div>
+  </div>
+</div>
+<script>
+function setTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+  document.querySelectorAll('.panel').forEach(el => el.classList.toggle('active', el.id === 'panel-' + tab));
+}
+</script>
+</body></html>

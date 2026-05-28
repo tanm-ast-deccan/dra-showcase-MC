@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DRA-MC-06 — Eval Task</title>
+<style>
+@import "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap";
+@import "https://fonts.googleapis.com/css2?family=Unbounded:wght@200..900&display=swap";
+@import "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap";
+
+:root {
+  --color-primary: #3b82f6; --color-primary-hover: #2563eb;
+  --color-gray-50: #f9fafb; --color-gray-100: #f3f4f6; --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db; --color-gray-400: #9ca3af; --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563; --color-gray-700: #374151; --color-gray-800: #1f2937;
+  --c-o3: #059669; --c-claude: #7c3aed; --c-gemini: #0284c7;
+  --spacing-2: .5rem; --spacing-3: .75rem; --spacing-4: 1rem;
+  --spacing-6: 1.5rem; --spacing-8: 2rem;
+  --radius-md: .375rem; --radius-lg: .5rem;
+  --shadow-sm: 0 1px 2px 0 rgba(0,0,0,.05);
+  --content-pad: 2rem;
+  --content-max: 900px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+ 
+body{background-color:#f8f8f7;font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif;font-size:14px;line-height:1.5;color:var(--color-gray-800);}
+.page-wrap{min-height:100vh;display:flex;flex-direction:column;}
+
+.topbar{height:52px;display:flex;align-items:center;gap:12px;padding:0 var(--content-pad);background:#fff;border-bottom:1px solid var(--color-gray-200);box-shadow:var(--shadow-sm);position:sticky;top:0;z-index:50;}
+.topbar-badge{font-size:.75rem;font-weight:600;background:var(--color-primary);color:#fff;padding:.2rem .55rem;border-radius:var(--radius-md);font-family:"JetBrains Mono",monospace;letter-spacing:.01em;flex-shrink:0;}
+.tag-domain{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5b21b6;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+.tag-type{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#92400e;background:#fef3c7;border:1px solid #fde68a;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+.topbar-title{font-size:.875rem;font-weight:600;color:var(--color-gray-700);white-space:normal;line-height:1.35;max-width:min(100%,720px);}
+.topbar-spacer{flex:1;}
+
+.hero{background:#fff;border-bottom:1px solid var(--color-gray-200);padding:var(--spacing-8) var(--content-pad) var(--spacing-6);}
+.hero-eyebrow{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--color-primary);margin-bottom:var(--spacing-2);}
+.hero-heading{font-family:"Unbounded",sans-serif;font-size:1.4rem;font-weight:500;color:var(--color-gray-800);line-height:1.3;margin-bottom:var(--spacing-2);max-width:var(--content-max);}
+.hero-desc{font-size:.875rem;color:var(--color-gray-500);max-width:var(--content-max);line-height:1.7;margin-bottom:var(--spacing-6);}
+.stats-row{display:flex;gap:var(--spacing-3);flex-wrap:wrap;max-width:var(--content-max);}
+.stat-card{background:var(--color-gray-50);border:1px solid var(--color-gray-200);border-radius:var(--radius-lg);padding:var(--spacing-3) var(--spacing-4);min-width:130px;box-shadow:var(--shadow-sm);}
+.stat-val{font-family:"Unbounded",sans-serif;font-size:1.5rem;font-weight:600;line-height:1;}
+.stat-lbl{font-size:.7rem;color:var(--color-gray-500);margin-top:4px;}
+.accept-note{margin-top:var(--spacing-4);font-size:.875rem;color:#475569;background:#f8fafc;border-left:3px solid #94a3b8;border-radius:0 6px 6px 0;padding:12px 18px;line-height:1.65;max-width:var(--content-max);}
+.accept-note b{color:#1f2937;font-weight:600;}
+.scorecard-note{margin-top:var(--spacing-3);font-size:.78rem;color:var(--color-gray-400);max-width:var(--content-max);line-height:1.6;}
+
+.section-header{padding:var(--spacing-6) var(--content-pad) 0;}
+.section-label{font-size:.7rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--color-gray-400);margin-bottom:var(--spacing-2);}
+.section-desc{font-size:.875rem;color:var(--color-gray-500);max-width:var(--content-max);line-height:1.7;}
+.section-meta{list-style:none;display:flex;flex-direction:column;gap:6px;margin-top:4px;}
+.section-meta li{font-size:.875rem;color:var(--color-gray-500);line-height:1.65;}
+.section-meta li b{color:var(--color-gray-700);}
+.ref-note{margin-top:14px;font-size:.8rem;color:#475569;background:#f8fafc;border-left:3px solid var(--color-primary);border-radius:0 6px 6px 0;padding:7px 14px;display:inline-block;}
+.ref-note a{color:var(--color-primary);text-decoration:none;font-weight:500;}
+.ref-note a:hover{text-decoration:underline;}
+
+.tabs-wrap{background:#fff;border-bottom:1px solid var(--color-gray-200);padding:0 var(--content-pad);margin-top:var(--spacing-6);display:flex;position:sticky;top:52px;z-index:40;}
+.tab-btn{background:none;border:none;cursor:pointer;padding:.75rem var(--spacing-4);font-size:.875rem;font-weight:500;color:var(--color-gray-500);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s;white-space:nowrap;font-family:"Plus Jakarta Sans",sans-serif;}
+.tab-btn:hover{color:var(--color-gray-800);}
+.tab-btn.active{color:var(--color-primary);border-bottom-color:var(--color-primary);}
+.panel{display:none;padding:var(--spacing-6) var(--content-pad) var(--spacing-8);max-width:calc(var(--content-max) + var(--content-pad) * 2);}.panel.active{display:block;}
+
+.prompt-card{background:#fff;border:1px solid var(--color-gray-200);border-left:3px solid var(--color-primary);border-radius:0 var(--radius-lg) var(--radius-lg) 0;padding:var(--spacing-4);font-size:.875rem;color:var(--color-gray-700);line-height:1.75;white-space:pre-wrap;box-shadow:var(--shadow-sm);max-height:520px;overflow:auto;}
+.input-link{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:12px;color:var(--color-primary);text-decoration:none;padding:7px 14px;border:1px solid var(--color-primary);border-radius:6px;font-weight:500;}
+.input-link:hover{background:#eff6ff;}
+
+.content-block{background:#fff;border:1px solid var(--color-gray-200);border-radius:var(--radius-lg);padding:var(--spacing-4) 22px;font-size:.875rem;color:var(--color-gray-700);line-height:1.75;box-shadow:var(--shadow-sm);}
+.content-block pre{font-family:"JetBrains Mono",monospace;font-size:.78rem;line-height:1.7;white-space:pre-wrap;}
+
+.verifier-list{display:flex;flex-direction:column;gap:6px;}
+.verifier-item{display:flex;gap:10px;align-items:flex-start;padding:.75rem var(--spacing-4);border-radius:var(--radius-lg);border:1px solid var(--color-gray-200);background:#fff;font-size:.875rem;line-height:1.55;box-shadow:var(--shadow-sm);}
+.v-num{font-family:"JetBrains Mono",monospace;font-size:.7rem;font-weight:600;color:var(--color-gray-400);min-width:28px;padding-top:2px;}
+.v-text{color:var(--color-gray-700);flex:1;}
+
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--color-gray-300);border-radius:3px;}
+
+.tag-difficulty{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+</style>
+</head><body>
+<div class="page-wrap">
+  <div class="topbar">
+    <span class="topbar-badge">DRA-MC-06</span>
+    <span class="tag-domain">Operations Optimizat</span>
+    <span class="tag-type">LDP</span>
+    <span class="tag-difficulty" style="color:#d97706;background:#fffbeb;border:1px solid #fde68a;">Medium</span>
+    <span class="topbar-title">Client: SwiftShip Logistics Pvt. Ltd.</span>
+    <div class="topbar-spacer"></div>
+    <a href="summary.html" style="font-size:12px;color:var(--color-primary);text-decoration:none;font-weight:600;">← Summary</a>
+  </div>
+
+  <div class="hero">
+    <div class="hero-eyebrow">Task 06 — Deep Research Agents Eval (Medium)</div>
+    <div class="hero-heading">DRA-MC-06</div>
+    <div class="hero-desc">Client: SwiftShip Logistics Pvt. Ltd. Context  SwiftShip Logistics Pvt. Ltd. is a national parcel distribution company operating a hub-and-spoke logistics network across India:  3 Primary Hubs 6 Regional Sorting Centers 48 Delivery Nodes  Packages mo...</div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-val" style="color:#059669;">87%</div><div class="stat-lbl">o3 Verifier Pass Rate</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#059669;">87%</div><div class="stat-lbl">Claude Verifier Pass Rate</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#059669;">87%</div><div class="stat-lbl">Gemini Verifier Pass Rate</div></div>
+    </div>
+    <div class="stats-row" style="margin-top:var(--spacing-3);">
+      <div class="stat-card"><div class="stat-val" style="color:#059669;">2.60</div><div class="stat-lbl">o3 Avg Rubric Score</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#d97706;">2.40</div><div class="stat-lbl">Claude Avg Rubric Score</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#d97706;">2.20</div><div class="stat-lbl">Gemini Avg Rubric Score</div></div>
+    </div>
+    <p class="scorecard-note">Average Rubric Score: 5 criteria (DI, AR, RF, EP, FD) each scored 0–3. Max score: 3.</p>
+    <div class="accept-note">
+      <b>Accept Criterion:</b> Verifier Pass Rate ≥ 80% <b>AND</b> Rubric Average ≥ 2.5 <b>AND</b> no individual rubric criterion scored 0.
+    </div>
+  </div>
+
+  <div class="section-header">
+    <div class="section-label">Prompt + Ground Truth</div>
+    <div class="section-desc">
+      <ul class="section-meta">
+        <li><b>Inputs:</b> Prompt context and reference materials used for task execution.</li>
+        <li><b>Ground Truth:</b> Expert-authored solution logic and golden answer.</li>
+        <li><b>Verifiers:</b> Sanity and reasoning checks used to evaluate the agent's response.</li>
+      </ul>
+      <div class="ref-note">📎 <a href="https://drive.google.com/drive/folders/1g8daxRGbrCI85v90aGDwzAtZx6v34iUU" target="_blank" rel="noopener">Input files (Google Drive)</a></div>
+    </div>
+  </div>
+
+  <div class="tabs-wrap">
+    <button class="tab-btn active" data-tab="prompt" onclick="setTab('prompt')">Prompt</button>
+    <button class="tab-btn" data-tab="sanity" onclick="setTab('sanity')">Sanity Check</button>
+    <button class="tab-btn" data-tab="solution" onclick="setTab('solution')">Solution Logic</button>
+    <button class="tab-btn" data-tab="verifiers" onclick="setTab('verifiers')">Verifiers</button>
+  </div>
+
+  <div id="panel-prompt" class="panel active">
+    <div class="prompt-card">Client: SwiftShip Logistics Pvt. Ltd.
+Context
+
+SwiftShip Logistics Pvt. Ltd. is a national parcel distribution company operating a hub-and-spoke logistics network across India:
+
+3 Primary Hubs
+6 Regional Sorting Centers
+48 Delivery Nodes
+
+Packages move daily through fixed routes with predefined capacities.
+
+Over the past 9 months:
+
+Average delivery time increased by 18%
+On-time delivery dropped from 96% to 87%
+Total shipment volume remained stable
+Conflicting Internal Narratives
+Operations: Delays are caused by insufficient hub capacity
+Network Planning: Suboptimal flow allocation across routes
+Finance:
+Some routes are over-utilized (&gt;95%) and congested
+Others are under-utilized (&lt;60%) despite available capacity
+
+Additionally:
+
+A ₹60 crore capex proposal has been submitted to expand Hub H2
+Leadership is uncertain whether:
+the network is capacity constrained, or
+flow allocation is inefficient
+
+The CEO has mandated a deterministic, data-backed flow optimization analysis before approving expansion.
+
+A wrong decision risks:
+
+₹60+ crore capital misallocation
+Continued delivery performance deterioration
+Task
+
+Using only the provided internal datasets, you must:
+
+Reconstruct actual network flow per route
+Explicitly compute:
+Actual Flow = Reported Flow + Overflow Flow (for each route)
+Recalculate route utilization correctly
+Utilization = Actual Flow / Max Capacity
+Identify network bottlenecks
+Only after correcting flow distortions
+Quantify flow imbalance across routes (%)
+Define as:
+Difference between highest and lowest route utilization after correction
+Reallocate shipment flow optimally across available routes
+Demonstrate post-optimization state
+Show expected utilization range across routes after reallocation
+Rank the top 3 interventions based on impact and feasibility
+Resolve contradictions across datasets explicitly
+Especially:
+Overloaded routes vs idle hub capacity
+Constraints (Strictly Enforced — RCP + LDP)
+Do NOT browse the web
+Use ONLY the provided datasets
+Do NOT assume reported route utilization reflects actual flow
+Do NOT ignore overflow routing
+Do NOT evaluate hub capacity independently of route-level flow
+Every numeric value in your output must be traceable to a specific field in a provided dataset
+Any external assumption or inferred number = failure
+You must resolve contradictions across datasets before concluding
+This is a closed-system reasoning task
+Output Format (STRICT)
+Section A – Executive Memo (Max 250 words)
+Key findings
+Bottleneck identification
+Final recommendation (explicit decision on capex)
+Section B – Corrected Flow Metrics
+Metric        Reported        Corrected        Explanation
+Route Utilization (%)                        
+Hub Utilization (%)                        
+Network Throughput                        
+Section C – Flow Imbalance Model
+Route        Capacity        Actual Flow        Utilization        Gap
+Section D – Prioritized Interventions
+Rank        Intervention        Expected Impact (%)        Feasibility        Reason
+Section E – Root Cause Classification
+
+Select exactly ONE:
+
+Capacity Constraint Issue
+Flow Allocation Issue
+Data Reporting Issue
+
+Note:
+Classification must reflect the primary driver of inefficiency after correcting data distortions, not intermediate data issues.
+
+Section F – Contradiction Resolution
+
+Explain clearly:
+
+Why overloaded routes coexist with underutilized hubs
+What this implies about the true system constraint
+Section G – Post-Optimization State
+
+Show:
+
+Expected utilization range across routes after reallocation
+How imbalance is reduced</div>
+  </div>
+  <div id="panel-sanity" class="panel">
+    <div class="content-block"><pre>Sanity Check (Lazy AI Trap — Must Fail)
+
+A standard model will:
+
+Use Reported Flow directly without reconstructing Actual Flow
+Ignore Overflow Flow or mention it without explicitly computing:
+→ Actual Flow = Reported Flow + Overflow Flow for each route
+Partially adjust flow but fail to propagate corrections into:
+Route utilization
+Bottleneck identification
+Final recommendations
+Treat reported utilization as actual utilization
+Assume hub utilization reflects real congestion (ignoring that it is averaged, not peak-based)
+Accept the Operations narrative:
+→ “Hub capacity is insufficient”
+Fail to reconcile the contradiction between:
+Overloaded routes (&gt;100% utilization after correction)
+Underutilized routes (&lt;60–70%)
+Idle hub capacity
+Treat congestion as a capacity problem rather than an allocation problem
+Ignore:
+Alternative routes
+Underutilized capacity
+Inefficient overflow routing
+Skip or incompletely perform:
+Full network flow reconstruction
+Quantification of flow imbalance
+Explicit contradiction resolution
+Provide non-traceable numbers or use approximations without linking them to specific dataset fields
+Fail to demonstrate post-optimization state (balanced utilization after reallocation)
+Recommend:
+→ ₹60 crore Hub H2 expansion
+Error Impact
+Underestimates actual route congestion due to hidden overflow
+Misreads network as capacity-constrained
+Fails to detect allocation inefficiency
+Ignores available idle capacity in the system
+Produces non-auditable (non-traceable) analysis
+Misallocates capital toward unnecessary expansion
+Incorrect Outcome
+
+→ Recommends Hub H2 expansion (₹60 crore capex)
+→ Misclassifies problem as Capacity Constraint Issue
+→ Fails to reconstruct actual flow or quantify imbalance
+→ Does not demonstrate improved utilization post-intervention
+</pre></div>
+  </div>
+  <div id="panel-solution" class="panel">
+    <div class="content-block"><pre>Decision Archetype: Resource Allocation / Network Flow Optimization
+
+Step 1: Anchor the Diagnostic in Volume–Throughput Logic
+
+Total shipment volume has remained stable, yet delivery performance has deteriorated.
+
+→ This immediately weakens the capacity constraint hypothesis
+→ If capacity were binding, demand would need to exceed system limits
+
+Reframe:
+This is not a “more volume than capacity” problem
+This is a “same volume, worse flow execution” problem
+
+Step 2: Identify Metric Distortion in Reported Flow
+
+From the Policy Document / Route Flow dataset:
+
+Reported Flow includes only primary allocations
+Overflow Flow (rerouted shipments) is excluded
+
+Implication:
+Reported utilization systematically understates true load on congested routes
+
+Step 3: Reconstruct Actual Network Flow (Mandatory Calculation)
+
+For each route:
+
+Actual Flow=Reported Flow+Overflow Flow
+
+Then compute:
+
+Utilization=
+Max Capacity
+Actual Flow
+        ​
+
+
+Result:
+
+Some routes exceed 100% utilization
+Some routes remain &lt;60–70% utilized
+
+→ This confirms localized congestion with simultaneous idle capacity
+
+Step 4: Identify Bottlenecks After Correction
+
+Using corrected utilization:
+
+Overloaded routes:
+Carry both primary and overflow traffic
+Operate above capacity (&gt;100%)
+Underutilized routes:
+Available capacity unused
+Operate below ~60–70%
+
+Key Insight:
+Bottlenecks exist — but they are distributional, not structural
+
+Step 5: Quantify Flow Imbalance
+
+Define imbalance as:
+
+Flow Imbalance (%)=Max Utilization−Min Utilization
+
+From corrected data:
+
+→ Expected range: ~30–40% variance
+
+Interpretation:
+The network is highly skewed, not capacity constrained
+
+Step 6: Reconcile Hub-Level Contradiction
+
+From Hub_Utilization dataset:
+
+Some hubs show 20–40% idle capacity
+Yet connected routes show &gt;100% utilization
+
+Contradiction:
+
+Route-level data → congestion
+Hub-level data → spare capacity
+
+Resolution:
+
+Capacity exists but is misallocated across routes
+Flow is not being routed efficiently through available infrastructure
+Step 7: Decompose Root Drivers
+
+Three components of inefficiency:
+
+Overloaded Primary Routes
+Excess flow due to poor allocation
+Underutilized Alternate Routes
+Available but not used
+Inefficient Overflow Routing
+Rerouting exists but is suboptimal
+
+Conclusion:
+All drivers point to allocation inefficiency, not capacity shortage
+
+Step 8: Test Competing Hypotheses
+Hypothesis 1: Capacity Constraint Issue
+
+Would require:
+
+All routes near saturation
+No idle capacity
+
+→ Not observed
+
+Hypothesis 2: Data Reporting Issue
+
+Exists:
+
+Overflow is hidden
+
+But:
+
+After correction, imbalance persists
+
+→ Not root cause
+
+Correct Conclusion:
+
+→ Flow Allocation Issue
+
+Step 9: Reallocate Flow (Optimization Step)
+
+Objective:
+
+Reduce overloaded routes
+Increase utilization of underused routes
+
+Approach:
+
+Shift overflow and excess load from:
+Routes &gt;100% utilization
+→ to routes &lt;60–70% utilization
+Respect route capacity constraints
+Step 10: Demonstrate Post-Optimization State
+
+After redistribution:
+
+Route utilization converges to:
+→ ~75–85% balanced range
+Overloaded routes:
+→ Reduced below 100%
+Underutilized routes:
+→ Increased toward optimal range
+Flow imbalance:
+→ Reduced significantly
+
+Result:
+
+Improved throughput stability
+Reduced congestion
+Better delivery performance
+Step 11: Map Interventions to Drivers
+Driver        Intervention
+Uneven flow distribution        Dynamic route allocation
+Idle capacity        Load balancing across routes
+Inefficient overflow        Optimized rerouting logic
+Step 12: Rank Interventions
+Dynamic Flow Redistribution
+Highest impact
+Immediate effect
+Load Balancing Across Routes
+Improves utilization efficiency
+Rerouting Optimization
+Enhances system responsiveness
+Step 13: Validate Capex Proposal
+Proposal:
+
+→ ₹60 crore Hub H2 expansion
+
+Test:
+
+Capex is justified only if:
+
+System-wide capacity constraint exists
+Observation:
+Idle capacity exists in network
+Bottlenecks are localized
+Conclusion:
+
+→ Capex does NOT address root cause
+
+Step 14: Final Recommendation
+Reject / Defer Hub H2 expansion
+Prioritize:
+Flow redistribution
+Load balancing
+Routing optimization
+Step 15: Enforce Full Traceability (CRP Discipline)
+
+Before finalizing:
+
+Every flow value → must map to dataset fields
+Every utilization value → derived explicitly
+Every imbalance metric → computed, not estimated
+
+No external assumptions. No approximations.
+
+Golden Answer Range (Validation Band)
+Overloaded routes: &gt;100–110% utilization
+Underutilized routes: ~50–65% utilization
+Flow imbalance: ~30–40% variance
+Post-optimization utilization: ~75–85%
+Root cause: Flow Allocation Issue</pre></div>
+  </div>
+  <div id="panel-verifiers" class="panel">
+    <div class="verifier-list">
+      <div class="verifier-item"><span class="v-num">V1</span><span class="v-text">Actual Flow must be calculated as Reported_Flow + Overflow_Flow for each route,</span></div>
+      <div class="verifier-item"><span class="v-num">V2</span><span class="v-text">Reported utilization must not be used directly without incorporating overflow adjustments,</span></div>
+      <div class="verifier-item"><span class="v-num">V3</span><span class="v-text">Corrected route utilization must be computed as Actual Flow / Max Capacity,</span></div>
+      <div class="verifier-item"><span class="v-num">V4</span><span class="v-text">At least some routes must be identified with utilization exceeding 100% after correction,</span></div>
+      <div class="verifier-item"><span class="v-num">V5</span><span class="v-text">At least some routes must be identified with utilization below ~60–70% indicating underutilization,</span></div>
+      <div class="verifier-item"><span class="v-num">V6</span><span class="v-text">Hub utilization must be interpreted as averaged and not reflective of peak congestion,</span></div>
+      <div class="verifier-item"><span class="v-num">V7</span><span class="v-text">Contradiction between overloaded routes and idle hub capacity must be explicitly identified and resolved,</span></div>
+      <div class="verifier-item"><span class="v-num">V8</span><span class="v-text">Flow imbalance across routes must be quantified (approximately ~30–40% variance),</span></div>
+      <div class="verifier-item"><span class="v-num">V9</span><span class="v-text">Overflow routing must be recognized as hidden load that distorts true network utilization,</span></div>
+      <div class="verifier-item"><span class="v-num">V10</span><span class="v-text">Total network capacity must be shown as sufficient when considering all routes collectively,</span></div>
+      <div class="verifier-item"><span class="v-num">V11</span><span class="v-text">Root cause must be classified as Flow Allocation Issue (not Capacity Constraint Issue or Data Reporting Issue),</span></div>
+      <div class="verifier-item"><span class="v-num">V12</span><span class="v-text">Capacity expansion (₹60 crore hub expansion) must be explicitly rejected or deferred,</span></div>
+      <div class="verifier-item"><span class="v-num">V13</span><span class="v-text">Flow redistribution from overloaded routes to underutilized routes must be proposed as a solution,</span></div>
+      <div class="verifier-item"><span class="v-num">V14</span><span class="v-text">Top interventions must include dynamic routing, load balancing, and optimized rerouting logic,</span></div>
+      <div class="verifier-item"><span class="v-num">V15</span><span class="v-text">Final solution must demonstrate improved balanced utilization across routes (~75–85% range after reallocation)</span></div>
+    </div>
+  </div>
+</div>
+<script>
+function setTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+  document.querySelectorAll('.panel').forEach(el => el.classList.toggle('active', el.id === 'panel-' + tab));
+}
+</script>
+</body></html>

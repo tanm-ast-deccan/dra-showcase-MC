@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DRA Management Consulting · Clean Subset Showcase</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Unbounded:wght@200..900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap");
+
+:root {
+  --color-primary:#3b82f6; --color-primary-hover:#2563eb;
+  --color-amber-400:#f59e0b; --color-amber-50:#fffbeb; --color-amber-200:#fde68a;
+  --color-amber-700:#b45309; --color-amber-100:#fef3c7;
+  --color-gray-50:#f9fafb; --color-gray-100:#f3f4f6; --color-gray-200:#e5e7eb;
+  --color-gray-300:#d1d5db; --color-gray-400:#9ca3af; --color-gray-500:#6b7280;
+  --color-gray-600:#4b5563; --color-gray-700:#374151; --color-gray-800:#1f2937;
+  --color-gray-900:#0f172a;
+  --c-o3:#059669; --c-claude:#7c3aed; --c-gemini:#0284c7;
+  --spacing-2:.5rem;--spacing-3:.75rem;--spacing-4:1rem;--spacing-6:1.5rem;--spacing-8:2rem;
+  --radius-md:.375rem;--radius-lg:.5rem;
+  --shadow-sm:0 1px 2px 0 rgba(0,0,0,.05);
+  --shadow-md:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -1px rgba(0,0,0,.06);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;scroll-behavior:smooth;}
+body{background:#f1f5f9;font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif;font-size:14px;line-height:1.5;color:var(--color-gray-800);}
+
+/* Sidebar */
+#sidebar{position:fixed;top:0;left:0;width:240px;height:100vh;background:#0f172a;overflow-y:auto;padding:18px 10px;z-index:100;}
+#sidebar h1{color:#f1f5f9;font-family:"Unbounded",sans-serif;font-size:14px;font-weight:600;padding:0 8px;margin-bottom:14px;}
+#sidebar h2{color:#94a3b8;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:0 8px;margin:18px 0 8px;}
+#sidebar a.sb-link{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;color:#e2e8f0;text-decoration:none;font-size:12px;border-radius:6px;margin-bottom:2px;line-height:1.35;}
+#sidebar a.sb-link:hover{background:#1e293b;}
+#sidebar a.sb-link.active{background:#1e293b;border-left:3px solid var(--color-primary);}
+#sidebar a.sb-link .sb-num{color:#94a3b8;font-family:"JetBrains Mono",monospace;font-size:11px;flex-shrink:0;min-width:18px;}
+#sidebar a.sb-link .sb-domain{color:#64748b;font-size:10px;display:block;margin-top:2px;}
+.sb-summary{display:block;padding:7px 10px;color:#e2e8f0;text-decoration:none;font-size:12px;border-radius:6px;margin-bottom:6px;font-weight:600;}
+.sb-summary:hover{background:#1e293b;}
+.sb-summary.active{background:#1e293b;border-left:3px solid var(--color-primary);}
+
+#main{margin-left:240px;padding:0;max-width:1400px;}
+
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--color-gray-300);border-radius:3px;}
+
+.page-header{background:#fff;border-bottom:1px solid var(--color-gray-200);padding:28px 36px;box-shadow:var(--shadow-sm);}
+.page-header h1{font-family:"Unbounded",sans-serif;font-size:22px;font-weight:600;color:#0f172a;}
+.page-header .sub{font-size:13px;color:#6b7280;margin-top:6px;}
+
+.about-panel{padding:22px 36px;background:#f8fafc;border-bottom:1px solid var(--color-gray-200);}
+.about-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;}
+.about-card{background:#fff;border:1px solid var(--color-gray-200);border-radius:10px;padding:16px 18px;box-shadow:var(--shadow-sm);}
+.about-card .about-title{font-family:"Unbounded",sans-serif;font-size:12.5px;font-weight:600;color:#0f172a;margin-bottom:8px;}
+.about-card .about-body{font-size:12.5px;color:#475569;line-height:1.65;}
+.about-card .about-body b{color:#1f2937;font-weight:600;}
+
+.scorecards{display:flex;gap:16px;flex-wrap:wrap;padding:24px 36px;background:#f8fafc;border-bottom:1px solid var(--color-gray-200);}
+.scorecard{background:#fff;border:1px solid var(--color-gray-200);border-radius:12px;padding:18px 22px;flex:1;min-width:280px;box-shadow:var(--shadow-sm);}
+.sc-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.sc-badge{color:#fff;padding:4px 12px;border-radius:20px;font-weight:700;font-size:12px;letter-spacing:.02em;}
+.sc-model{color:#6b7280;font-size:11px;font-family:"JetBrains Mono",monospace;}
+.sc-vrs-row{margin-bottom:14px;}
+.sc-vrs-label{font-size:11px;color:#6b7280;margin-bottom:5px;}
+.sc-vrs-bar{display:inline-flex;align-items:center;gap:8px;}
+.sc-vrs-track{width:160px;height:8px;background:#e5e7eb;border-radius:4px;overflow:hidden;}
+.sc-vrs-fill{height:8px;border-radius:4px;}
+.sc-vrs-val{font-weight:600;font-size:13px;}
+.sc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;}
+.sc-stat-lbl{font-size:10px;color:#9ca3af;}
+.sc-stat-val{font-size:18px;font-weight:700;color:#111827;font-family:"Unbounded",sans-serif;}
+
+.tasks-table-wrap{padding:24px 36px;background:#fff;}
+.tasks-table{width:100%;border-collapse:collapse;font-size:13px;}
+.tasks-table thead th{text-align:left;padding:10px 12px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6b7280;background:#f8fafc;border-bottom:2px solid var(--color-gray-200);}
+.tasks-table tbody td{padding:10px 12px;border-bottom:1px solid var(--color-gray-100);vertical-align:middle;}
+.tasks-table tbody tr:hover{background:#f9fafb;cursor:pointer;}
+.tt-pick{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--color-primary);font-weight:600;}
+.tt-title a{color:#1f2937;text-decoration:none;font-weight:500;}
+.tt-title a:hover{color:var(--color-primary);}
+.tt-tag{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:#eef2ff;color:#4f46e5;padding:2px 8px;border-radius:10px;}
+.tt-cell-score{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:600;text-align:center;}
+.tt-accept{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:8px;}
+.tt-accept.y{background:#dcfce7;color:#15803d;}
+.tt-accept.n{background:#fee2e2;color:#b91c1c;}
+</style>
+</head><body>
+<nav id="sidebar">
+<h1>DRA Showcase</h1>
+<a class="sb-summary active" href="summary.html">📊 Summary</a>
+<h2>Tasks</h2>
+<a class="sb-link" href="task_01.html"><span class="sb-num">01</span><span><span style="color:#e2e8f0;">DRA-MC-01</span><span class="sb-domain">Cost Optimizati · CRP</span><span style="color:#dc2626;font-size:9px;font-weight:700;"> HARD</span></span></a>
+<a class="sb-link" href="task_02.html"><span class="sb-num">02</span><span><span style="color:#e2e8f0;">DRA-MC-02</span><span class="sb-domain">Operations Rese · LDP</span><span style="color:#dc2626;font-size:9px;font-weight:700;"> HARD</span></span></a>
+<a class="sb-link" href="task_03.html"><span class="sb-num">03</span><span><span style="color:#e2e8f0;">DRA-MC-03</span><span class="sb-domain">Cost Optimizati · SCP</span><span style="color:#dc2626;font-size:9px;font-weight:700;"> HARD</span></span></a>
+<a class="sb-link" href="task_04.html"><span class="sb-num">04</span><span><span style="color:#e2e8f0;">DRA-MC-04</span><span class="sb-domain">Operations Opti · RCP</span><span style="color:#dc2626;font-size:9px;font-weight:700;"> HARD</span></span></a>
+<a class="sb-link" href="task_05.html"><span class="sb-num">05</span><span><span style="color:#e2e8f0;">DRA-MC-05</span><span class="sb-domain">Operations Opti · RCP</span><span style="color:#dc2626;font-size:9px;font-weight:700;"> HARD</span></span></a>
+<a class="sb-link" href="task_06.html"><span class="sb-num">06</span><span><span style="color:#e2e8f0;">DRA-MC-06</span><span class="sb-domain">Operations Opti · LDP</span><span style="color:#d97706;font-size:9px;font-weight:700;"> MEDIUM</span></span></a>
+<a class="sb-link" href="task_07.html"><span class="sb-num">07</span><span><span style="color:#e2e8f0;">DRA-MC-07</span><span class="sb-domain">Market Strategy · RCP</span><span style="color:#d97706;font-size:9px;font-weight:700;"> MEDIUM</span></span></a>
+<a class="sb-link" href="task_08.html"><span class="sb-num">08</span><span><span style="color:#e2e8f0;">DRA-MC-08</span><span class="sb-domain">Market Strategy · RCP</span><span style="color:#d97706;font-size:9px;font-weight:700;"> MEDIUM</span></span></a>
+<a class="sb-link" href="task_09.html"><span class="sb-num">09</span><span><span style="color:#e2e8f0;">DRA-MC-09</span><span class="sb-domain">Market Strategy · RCP</span><span style="color:#d97706;font-size:9px;font-weight:700;"> MEDIUM</span></span></a>
+<a class="sb-link" href="task_10.html"><span class="sb-num">10</span><span><span style="color:#e2e8f0;">DRA-MC-10</span><span class="sb-domain">Service Ops · RCP</span><span style="color:#d97706;font-size:9px;font-weight:700;"> MEDIUM</span></span></a>
+<a class="sb-link" href="task_11.html"><span class="sb-num">11</span><span><span style="color:#e2e8f0;">DRA-MC-11</span><span class="sb-domain">Cost Optimizati · SCP</span><span style="color:#059669;font-size:9px;font-weight:700;"> EASY</span></span></a>
+<a class="sb-link" href="task_12.html"><span class="sb-num">12</span><span><span style="color:#e2e8f0;">DRA-MC-12</span><span class="sb-domain">Cost Optimizati · FSP</span><span style="color:#059669;font-size:9px;font-weight:700;"> EASY</span></span></a>
+<a class="sb-link" href="task_13.html"><span class="sb-num">13</span><span><span style="color:#e2e8f0;">DRA-MC-13</span><span class="sb-domain">Service Ops · RCP</span><span style="color:#059669;font-size:9px;font-weight:700;"> EASY</span></span></a>
+
+</nav>
+<div id="main">
+<div class="page-header">
+  <h1>DRA Management Consulting — Clean Subset</h1>
+  <div class="sub">13 audit-clean prompts × 3 deep-research agents · Difficulty: 5 Hard, 5 Medium, 3 Easy</div>
+</div>
+<div class="about-panel"><div class="about-grid">
+  <div class="about-card"><div class="about-title">🪤 Cognitive trap embedded in inputs</div>
+    <div class="about-body">Every task contains a deliberate <b>cognitive trap</b> — a stale rate, a decoy placeholder, a hidden footnote. The trap design is described in the <b>Sanity Check</b>.</div></div>
+  <div class="about-card"><div class="about-title">📚 Ground truth vs. agent inputs</div>
+    <div class="about-body"><b>Agent inputs:</b> Prompt + Reference Files (Google Drive).<br><br><b>Ground truth (NOT shown to agents):</b> Sanity Check + Solution Logic + Verifiers.</div></div>
+  <div class="about-card"><div class="about-title">🔬 Two-layer grading</div>
+    <div class="about-body">Solution Logic: deterministic reasoning path. Verifiers: atomic pass/fail checks. Both used together.</div></div>
+  <div class="about-card"><div class="about-title">✅ ACCEPT criterion</div>
+    <div class="about-body">ACCEPT requires <b>all three</b>:<br>1. Verifier Pass Rate ≥ <b>80%</b><br>2. Rubric Average ≥ <b>2.5</b><br>3. No criterion scored <b>0</b></div></div>
+  <div class="about-card"><div class="about-title">📊 Difficulty classification</div>
+    <div class="about-body"><span style="color:#dc2626;font-weight:700;">Hard</span>: 0 agents ACCEPT<br><span style="color:#d97706;font-weight:700;">Medium</span>: 1 agent ACCEPTs<br><span style="color:#059669;font-weight:700;">Easy</span>: 2+ agents ACCEPT</div></div>
+</div></div>
+<div class="scorecards" id="summary">
+  <div class="scorecard">
+  <div class="sc-header"><span class="sc-badge" style="background:#059669;">OpenAI o3</span><span class="sc-model">o3-deep-research</span></div>
+  <div class="sc-vrs-row"><div class="sc-vrs-label">Mean VRS (50% verifier + 50% rubric)</div>
+    <div class="sc-vrs-bar"><div class="sc-vrs-track"><div class="sc-vrs-fill" style="width:76.96000000000001px;background:#d97706;"></div></div>
+    <span class="sc-vrs-val" style="color:#d97706;">48</span></div></div>
+  <div class="sc-grid">
+    <div><div class="sc-stat-lbl">Mean rubric (0–3)</div><div class="sc-stat-val">1.55</div></div>
+    <div><div class="sc-stat-lbl">Mean verifier pass rate</div><div class="sc-stat-val">44%</div></div>
+    <div><div class="sc-stat-lbl">ACCEPT count</div><div class="sc-stat-val">3/13</div></div>
+    <div><div class="sc-stat-lbl">Tasks graded</div><div class="sc-stat-val">13</div></div>
+  </div></div>
+  <div class="scorecard">
+  <div class="sc-header"><span class="sc-badge" style="background:#7c3aed;">Claude</span><span class="sc-model">claude-opus-4-6</span></div>
+  <div class="sc-vrs-row"><div class="sc-vrs-label">Mean VRS (50% verifier + 50% rubric)</div>
+    <div class="sc-vrs-bar"><div class="sc-vrs-track"><div class="sc-vrs-fill" style="width:105.28px;background:#059669;"></div></div>
+    <span class="sc-vrs-val" style="color:#059669;">66</span></div></div>
+  <div class="sc-grid">
+    <div><div class="sc-stat-lbl">Mean rubric (0–3)</div><div class="sc-stat-val">1.94</div></div>
+    <div><div class="sc-stat-lbl">Mean verifier pass rate</div><div class="sc-stat-val">68%</div></div>
+    <div><div class="sc-stat-lbl">ACCEPT count</div><div class="sc-stat-val">3/13</div></div>
+    <div><div class="sc-stat-lbl">Tasks graded</div><div class="sc-stat-val">13</div></div>
+  </div></div>
+  <div class="scorecard">
+  <div class="sc-header"><span class="sc-badge" style="background:#0284c7;">Gemini</span><span class="sc-model">gemini-pro-3-1-deep-research</span></div>
+  <div class="sc-vrs-row"><div class="sc-vrs-label">Mean VRS (50% verifier + 50% rubric)</div>
+    <div class="sc-vrs-bar"><div class="sc-vrs-track"><div class="sc-vrs-fill" style="width:116.64000000000001px;background:#059669;"></div></div>
+    <span class="sc-vrs-val" style="color:#059669;">73</span></div></div>
+  <div class="sc-grid">
+    <div><div class="sc-stat-lbl">Mean rubric (0–3)</div><div class="sc-stat-val">2.12</div></div>
+    <div><div class="sc-stat-lbl">Mean verifier pass rate</div><div class="sc-stat-val">75%</div></div>
+    <div><div class="sc-stat-lbl">ACCEPT count</div><div class="sc-stat-val">5/13</div></div>
+    <div><div class="sc-stat-lbl">Tasks graded</div><div class="sc-stat-val">13</div></div>
+  </div></div>
+</div>
+<div class="tasks-table-wrap">
+<table class="tasks-table">
+<thead><tr>
+<th>#</th><th>Task</th><th>Domain</th><th>Type</th><th>Difficulty</th>
+<th style="text-align:center;color:#059669;">o3 rubric</th>
+<th style="text-align:center;color:#059669;">o3 VPR</th>
+<th style="text-align:center;color:#7c3aed;">Claude rubric</th>
+<th style="text-align:center;color:#7c3aed;">Claude VPR</th>
+<th style="text-align:center;color:#0284c7;">Gemini rubric</th>
+<th style="text-align:center;color:#0284c7;">Gemini VPR</th>
+<th>ACCEPT</th>
+</tr></thead><tbody>
+<tr data-href="task_01.html">
+<td class="tt-pick">01</td>
+<td class="tt-title"><a href="task_01.html">A mid-sized Indian FMCG manufacturer currently sources 100% of its critical inpu...</a></td>
+<td><span style="color:#5b21b6;font-size:11px;">Cost Optimization</span></td>
+<td><span class="tt-tag">CRP</span></td>
+<td><span class="tt-tag" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;">Hard</span></td>
+<td class="tt-cell-score" style="color:#dc2626;">0.60</td>
+<td class="tt-cell-score" style="color:#dc2626;">0%</td>
+<td class="tt-cell-score" style="color:#d97706;">1.60</td>
+<td class="tt-cell-score" style="color:#d97706;">50%</td>
+<td class="tt-cell-score" style="color:#dc2626;">1.20</td>
+<td class="tt-cell-score" style="color:#dc2626;">14%</td>
+<td><span class="tt-accept n" title="OpenAI o3">O</span> <span class="tt-accept n" title="Claude">C</span> <span class="tt-accept n" title="Gemini">G</span> </td>
+</tr>
+<tr data-href="task_02.html">
+<td class="tt-pick">02</td>
+<td class="tt-title"><a href="task_02.html">Zinc Manufacturing Pvt. Ltd. is a company which is willing to perform a diversif...</a></td>
+<td><span style="color:#5b21b6;font-size:11px;">Operations Research</span></td>
+<td><span class="tt-tag">LDP</span></td>
+<td><span class="tt-tag" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;">Hard</span></td>
+<td class="tt-cell-score" style="color:#d97706;">2.20</td>
+<td class="tt-cell-score" style="color:#d97706;">73%</td>
+<td class="tt-cell-score" style="color:#dc2626;">0.00</td>
+<td class="tt-cell-score" style="color:#dc2626;">9%</td>
+<td class="tt-cell-score" style="color:#dc2626;">0.00</td>
+<td class="tt-cell-score" style="color:#dc2626;">0%</td>
+<td><span class="tt-accept n" title="OpenAI o3">O</span> <span class="tt-accept n" title="Claude">C</span> <span class="tt-accept n" title="Gemini">G</span> </td>
+</tr>
+<tr data-href="task_03.html">
+<td class="tt-pick">03</td>
+<td class="tt-title"><a href="task_03.html">CONTEXT:</a></td>
+<td><span style="color:#5b21b6;font-size:11px;">Cost Optimization</span></td>
+<td><span class="tt-tag">SCP</span></td>
+<td><span class="tt-tag" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;">Hard</span></td>
+<td class="tt-cell-score" style="color:#dc2626;">1.00</td>
+<td class="tt-cell-score" style="color:#dc2626;">40%</td>
+<td class="tt-cell-score" style="color:#d97706;">1.60</td>
+<td class="tt-cell-score" style="color:#d97706;">79%</td>
+<td class="tt-cell-score" style="color:#d97706;">2.00</td>
+<td class="tt-cell-score" style="color:#059669;">87%</td>
+<td><span class="tt-accept n" title="OpenAI o3">O</span> <span class="tt-accept n" title="Claude">C</span> <span class="tt-accept n" title="Gemini">G</span> </td>
+</tr>
+<tr data-href="task_04.html">
+<td class="tt-pick">04</td>
+<td class="tt-title"><a href="task_04.html">ZipDash is a quick commerce operator running 12 dark stores across Bengaluru wit...</a></td>
+<td><span style="color:#5b21b6;font-size:11px;">Operations Optimizat</span></td>
+<td><span class="tt-tag">RCP</span></td>
+<td><span class="tt-tag" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;">Hard</span></td>
+<td class="tt-cell-score" style="color:#dc2626;">1.20</td>
+<td class="tt-cell-score" style="color:#dc2626;">33%</td>
+<td class="tt-cell-score" style="color:#059669;">2.60</td>
+<td class="tt-cell-score" style="color:#d97706;">67%</td>
+<td class="tt-cell-score" style="color:#d97706;">2.20</td>
+<td class="tt-cell-score" style="color:#d97706;">78%</td>
+<td><span class="tt-accept n" title="OpenAI o3">O</span> <span class="tt-accept n" title="Claude">C</span> <span class="tt-accept n" title="Gemini">G</span> </td>
+</tr>
+<tr data-href="task_05.html">
+<td class="tt-pick">05</td>
+<td class="tt-title"><a href="task_05.html">A mid-sized container terminal on India&#x27;s west coast is consistently failing its...</a></td>
+<td><span style="color:#5b21b6;font-size:11px;">Operations Optimizat</span></td>
+<td><span class="tt-tag">RCP</span></td>
+<td><span class="tt-tag" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;">Hard</span></td>
+<td class="tt-cell-score" style="color:#dc2626;">1.40</td>
+<td class="tt-cell-score" style="color:#dc2626;">6%</td>
+<td class="tt-cell-score" style="color:#d97706;">2.40</td>
+<td class="tt-cell-score" style="color:#d97706;">68%</td>
+<td class="tt-cell-score" style="color:#d97706;">2.40</td>
+<td class="tt-cell-score" style="color:#d97706;">77%</td>
+<td><span class="tt-accept n" title="OpenAI o3">O</span> <span class="tt-accept n" title="Claude">C</span> <span class="tt-accept n" title="Gemini">G</span> </td>
+</tr>
+<tr data-href="task_06.html">
+<td class="tt-pick">06</td>
+<td class="tt-title"><a href="task_06.html">Client: SwiftShip Logistics Pvt. Ltd.</a></td>
+<td><span style="color:#5b21b6;font-size:11px;">Operations Optimizat</span></td>
+<td><span class="tt-tag">LDP</span></td>
+<td><span class="tt-tag" style="background:#fffbeb;color:#d97706;border:1px solid #fde68a;">Medium</span></td>
+<td class="tt-cell-score" style="color:#059669;">2.60</td>
+<td class="tt-cell-score" style="color:#059669;">87%</td>
+<td class="tt-cell-score" style="color:#d97706;">2.40</td>
+<td class="tt-cell-score" style="color:#059669;">87%</td>
+<td class="tt-cell-score" style="color:#d97706;">2.20</td>
+<td class="tt-cell-score" style="color:#059669;">87%</td>
+<td><span class="tt-accept y" title="OpenAI o3">O</span> <span class="tt-accept n" title="Claude">C</span> <span class="tt-accept n" title="Gemini">G</span> </td>
+</tr>
+<tr data-href="task_07.html">
+<td class="tt-pick">07</td>
+<td class="tt-title"><a href="task_07.html">EnerDrive Technologies Pte. Ltd. is a Chinese EV battery and powertrain company ...</a></td>
+<td><span style="color:#5b21b6;font-size:11px;">Market Strategy</span></td>
+<td><span class="tt-tag">RCP</span></td>
+<td><span class="tt-tag" style="background:#fffbeb;color:#d97706;border:1px solid #fde68a;">Medium</span></td>
+<td class="tt-cell-score" style="color:#059669;">2.80</td>
+<td class="tt-cell-score" style="color:#059669;">92%</td>
+<td class="tt-cell-score" style="color:#d97706;">2.00</td>
+<td class="tt-cell-score" style="color:#059669;">92%</td>
+<td class="tt-cell-score" style="color:#d97706;">1.60</td>
+<td class="tt-cell-score" style="color:#059669;">100%</td>
+<td><span class="tt-accept y" title="OpenAI o3">O</span> <span class="tt-accept n" title="Claude">C</span> <span class="tt-accept n" title="Gemini">G</span> </td>
+</tr>
+<tr data-href="task_08.html">
+<td class="tt-pick">08</td>
+<td class="tt-title"><a href="task_08.html">You are an investment-committee analyst supporting Tianlong Electronics&#x27; Strateg...</a></td>
+<td><span style="color:#5b21b6;font-size:11px;">Market Strategy</span></td>
+<td><span class="tt-tag">RCP</span></td>
+<td><span class="tt-tag" style="background:#fffbeb;color:#d97706;border:1px solid #fde68a;">Medium</span></td>
+<td class="tt-cell-score" style="color:#d97706;">2.00</td>
+<td class="tt-cell-score" style="color:#059669;">83%</td>
+<td class="tt-cell-score" style="color:#dc2626;">0.00</td>
+<td class="tt-cell-score" style="color:#dc2626;">0%</td>
+<td class="tt-cell-score" style="color:#059669;">2.60</td>
+<td class="tt-cell-score" style="color:#059669;">100%</td>
+<td><span class="tt-accept n" title="OpenAI o3">O</span> <span class="tt-accept n" title="Claude">C</span> <span class="tt-accept y" title="Gemini">G</span> </td>
+</tr>
+<tr data-href="task_09.html">
+<td class="tt-pick">09</td>
+<td class="tt-title"><a href="task_09.html">Mokobara, an Indian D2C travel and lifestyle brand, is preparing its FY2026 inve...</a></td>
+<td><span style="color:#5b21b6;font-size:11px;">Market Strategy</span></td>
+<td><span class="tt-tag">RCP</span></td>
+<td><span class="tt-tag" style="background:#fffbeb;color:#d97706;border:1px solid #fde68a;">Medium</span></td>
+<td class="tt-cell-score" style="color:#dc2626;">0.40</td>
+<td class="tt-cell-score" style="color:#dc2626;">12%</td>
+<td class="tt-cell-score" style="color:#d97706;">2.20</td>
+<td class="tt-cell-score" style="color:#059669;">82%</td>
+<td class="tt-cell-score" style="color:#059669;">2.60</td>
+<td class="tt-cell-score" style="color:#059669;">88%</td>
+<td><span class="tt-accept n" title="OpenAI o3">O</span> <span class="tt-accept n" title="Claude">C</span> <span class="tt-accept y" title="Gemini">G</span> </td>
+</tr>
+<tr data-href="task_10.html">
+<td class="tt-pick">10</td>
+<td class="tt-title"><a href="task_10.html">You are part of the Service Operations Excellence team at a digital lending NBFC...</a></td>
+<td><span style="color:#5b21b6;font-size:11px;">Service Ops</span></td>
+<td><span class="tt-tag">RCP</span></td>
+<td><span class="tt-tag" style="background:#fffbeb;color:#d97706;border:1px solid #fde68a;">Medium</span></td>
+<td class="tt-cell-score" style="color:#059669;">2.60</td>
+<td class="tt-cell-score" style="color:#059669;">80%</td>
+<td class="tt-cell-score" style="color:#d97706;">1.60</td>
+<td class="tt-cell-score" style="color:#d97706;">60%</td>
+<td class="tt-cell-score" style="color:#d97706;">2.20</td>
+<td class="tt-cell-score" style="color:#d97706;">60%</td>
+<td><span class="tt-accept y" title="OpenAI o3">O</span> <span class="tt-accept n" title="Claude">C</span> <span class="tt-accept n" title="Gemini">G</span> </td>
+</tr>
+<tr data-href="task_11.html">
+<td class="tt-pick">11</td>
+<td class="tt-title"><a href="task_11.html">PROMPT </a></td>
+<td><span style="color:#5b21b6;font-size:11px;">Cost Optimization</span></td>
+<td><span class="tt-tag">SCP</span></td>
+<td><span class="tt-tag" style="background:#f0fdf4;color:#059669;border:1px solid #bbf7d0;">Easy</span></td>
+<td class="tt-cell-score" style="color:#dc2626;">0.40</td>
+<td class="tt-cell-score" style="color:#dc2626;">20%</td>
+<td class="tt-cell-score" style="color:#059669;">3.00</td>
+<td class="tt-cell-score" style="color:#059669;">100%</td>
+<td class="tt-cell-score" style="color:#059669;">3.00</td>
+<td class="tt-cell-score" style="color:#059669;">100%</td>
+<td><span class="tt-accept n" title="OpenAI o3">O</span> <span class="tt-accept y" title="Claude">C</span> <span class="tt-accept y" title="Gemini">G</span> </td>
+</tr>
+<tr data-href="task_12.html">
+<td class="tt-pick">12</td>
+<td class="tt-title"><a href="task_12.html">SKB Food Products Pvt. Ltd. is a Delhi-based FMCG manufacturer running for close...</a></td>
+<td><span style="color:#5b21b6;font-size:11px;">Cost Optimization</span></td>
+<td><span class="tt-tag">FSP</span></td>
+<td><span class="tt-tag" style="background:#f0fdf4;color:#059669;border:1px solid #bbf7d0;">Easy</span></td>
+<td class="tt-cell-score" style="color:#dc2626;">1.40</td>
+<td class="tt-cell-score" style="color:#dc2626;">20%</td>
+<td class="tt-cell-score" style="color:#059669;">2.80</td>
+<td class="tt-cell-score" style="color:#059669;">87%</td>
+<td class="tt-cell-score" style="color:#059669;">2.80</td>
+<td class="tt-cell-score" style="color:#059669;">93%</td>
+<td><span class="tt-accept n" title="OpenAI o3">O</span> <span class="tt-accept y" title="Claude">C</span> <span class="tt-accept y" title="Gemini">G</span> </td>
+</tr>
+<tr data-href="task_13.html">
+<td class="tt-pick">13</td>
+<td class="tt-title"><a href="task_13.html">A large Indian telecom company operates a 2,400-seat blended contact center. Cur...</a></td>
+<td><span style="color:#5b21b6;font-size:11px;">Service Ops</span></td>
+<td><span class="tt-tag">RCP</span></td>
+<td><span class="tt-tag" style="background:#f0fdf4;color:#059669;border:1px solid #bbf7d0;">Easy</span></td>
+<td class="tt-cell-score" style="color:#d97706;">1.60</td>
+<td class="tt-cell-score" style="color:#dc2626;">31%</td>
+<td class="tt-cell-score" style="color:#059669;">3.00</td>
+<td class="tt-cell-score" style="color:#059669;">100%</td>
+<td class="tt-cell-score" style="color:#059669;">2.80</td>
+<td class="tt-cell-score" style="color:#059669;">92%</td>
+<td><span class="tt-accept n" title="OpenAI o3">O</span> <span class="tt-accept y" title="Claude">C</span> <span class="tt-accept y" title="Gemini">G</span> </td>
+</tr>
+
+</tbody></table></div></div>
+<script>
+document.querySelectorAll('.tasks-table tbody tr[data-href]').forEach(tr => {
+  tr.addEventListener('click', () => { window.location.href = tr.dataset.href; });
+});
+</script>
+</body></html>

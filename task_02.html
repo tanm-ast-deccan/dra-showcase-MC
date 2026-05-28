@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DRA-MC-02 — Eval Task</title>
+<style>
+@import "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap";
+@import "https://fonts.googleapis.com/css2?family=Unbounded:wght@200..900&display=swap";
+@import "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap";
+
+:root {
+  --color-primary: #3b82f6; --color-primary-hover: #2563eb;
+  --color-gray-50: #f9fafb; --color-gray-100: #f3f4f6; --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db; --color-gray-400: #9ca3af; --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563; --color-gray-700: #374151; --color-gray-800: #1f2937;
+  --c-o3: #059669; --c-claude: #7c3aed; --c-gemini: #0284c7;
+  --spacing-2: .5rem; --spacing-3: .75rem; --spacing-4: 1rem;
+  --spacing-6: 1.5rem; --spacing-8: 2rem;
+  --radius-md: .375rem; --radius-lg: .5rem;
+  --shadow-sm: 0 1px 2px 0 rgba(0,0,0,.05);
+  --content-pad: 2rem;
+  --content-max: 900px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+ 
+body{background-color:#f8f8f7;font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif;font-size:14px;line-height:1.5;color:var(--color-gray-800);}
+.page-wrap{min-height:100vh;display:flex;flex-direction:column;}
+
+.topbar{height:52px;display:flex;align-items:center;gap:12px;padding:0 var(--content-pad);background:#fff;border-bottom:1px solid var(--color-gray-200);box-shadow:var(--shadow-sm);position:sticky;top:0;z-index:50;}
+.topbar-badge{font-size:.75rem;font-weight:600;background:var(--color-primary);color:#fff;padding:.2rem .55rem;border-radius:var(--radius-md);font-family:"JetBrains Mono",monospace;letter-spacing:.01em;flex-shrink:0;}
+.tag-domain{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5b21b6;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+.tag-type{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#92400e;background:#fef3c7;border:1px solid #fde68a;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+.topbar-title{font-size:.875rem;font-weight:600;color:var(--color-gray-700);white-space:normal;line-height:1.35;max-width:min(100%,720px);}
+.topbar-spacer{flex:1;}
+
+.hero{background:#fff;border-bottom:1px solid var(--color-gray-200);padding:var(--spacing-8) var(--content-pad) var(--spacing-6);}
+.hero-eyebrow{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--color-primary);margin-bottom:var(--spacing-2);}
+.hero-heading{font-family:"Unbounded",sans-serif;font-size:1.4rem;font-weight:500;color:var(--color-gray-800);line-height:1.3;margin-bottom:var(--spacing-2);max-width:var(--content-max);}
+.hero-desc{font-size:.875rem;color:var(--color-gray-500);max-width:var(--content-max);line-height:1.7;margin-bottom:var(--spacing-6);}
+.stats-row{display:flex;gap:var(--spacing-3);flex-wrap:wrap;max-width:var(--content-max);}
+.stat-card{background:var(--color-gray-50);border:1px solid var(--color-gray-200);border-radius:var(--radius-lg);padding:var(--spacing-3) var(--spacing-4);min-width:130px;box-shadow:var(--shadow-sm);}
+.stat-val{font-family:"Unbounded",sans-serif;font-size:1.5rem;font-weight:600;line-height:1;}
+.stat-lbl{font-size:.7rem;color:var(--color-gray-500);margin-top:4px;}
+.accept-note{margin-top:var(--spacing-4);font-size:.875rem;color:#475569;background:#f8fafc;border-left:3px solid #94a3b8;border-radius:0 6px 6px 0;padding:12px 18px;line-height:1.65;max-width:var(--content-max);}
+.accept-note b{color:#1f2937;font-weight:600;}
+.scorecard-note{margin-top:var(--spacing-3);font-size:.78rem;color:var(--color-gray-400);max-width:var(--content-max);line-height:1.6;}
+
+.section-header{padding:var(--spacing-6) var(--content-pad) 0;}
+.section-label{font-size:.7rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--color-gray-400);margin-bottom:var(--spacing-2);}
+.section-desc{font-size:.875rem;color:var(--color-gray-500);max-width:var(--content-max);line-height:1.7;}
+.section-meta{list-style:none;display:flex;flex-direction:column;gap:6px;margin-top:4px;}
+.section-meta li{font-size:.875rem;color:var(--color-gray-500);line-height:1.65;}
+.section-meta li b{color:var(--color-gray-700);}
+.ref-note{margin-top:14px;font-size:.8rem;color:#475569;background:#f8fafc;border-left:3px solid var(--color-primary);border-radius:0 6px 6px 0;padding:7px 14px;display:inline-block;}
+.ref-note a{color:var(--color-primary);text-decoration:none;font-weight:500;}
+.ref-note a:hover{text-decoration:underline;}
+
+.tabs-wrap{background:#fff;border-bottom:1px solid var(--color-gray-200);padding:0 var(--content-pad);margin-top:var(--spacing-6);display:flex;position:sticky;top:52px;z-index:40;}
+.tab-btn{background:none;border:none;cursor:pointer;padding:.75rem var(--spacing-4);font-size:.875rem;font-weight:500;color:var(--color-gray-500);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s;white-space:nowrap;font-family:"Plus Jakarta Sans",sans-serif;}
+.tab-btn:hover{color:var(--color-gray-800);}
+.tab-btn.active{color:var(--color-primary);border-bottom-color:var(--color-primary);}
+.panel{display:none;padding:var(--spacing-6) var(--content-pad) var(--spacing-8);max-width:calc(var(--content-max) + var(--content-pad) * 2);}.panel.active{display:block;}
+
+.prompt-card{background:#fff;border:1px solid var(--color-gray-200);border-left:3px solid var(--color-primary);border-radius:0 var(--radius-lg) var(--radius-lg) 0;padding:var(--spacing-4);font-size:.875rem;color:var(--color-gray-700);line-height:1.75;white-space:pre-wrap;box-shadow:var(--shadow-sm);max-height:520px;overflow:auto;}
+.input-link{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:12px;color:var(--color-primary);text-decoration:none;padding:7px 14px;border:1px solid var(--color-primary);border-radius:6px;font-weight:500;}
+.input-link:hover{background:#eff6ff;}
+
+.content-block{background:#fff;border:1px solid var(--color-gray-200);border-radius:var(--radius-lg);padding:var(--spacing-4) 22px;font-size:.875rem;color:var(--color-gray-700);line-height:1.75;box-shadow:var(--shadow-sm);}
+.content-block pre{font-family:"JetBrains Mono",monospace;font-size:.78rem;line-height:1.7;white-space:pre-wrap;}
+
+.verifier-list{display:flex;flex-direction:column;gap:6px;}
+.verifier-item{display:flex;gap:10px;align-items:flex-start;padding:.75rem var(--spacing-4);border-radius:var(--radius-lg);border:1px solid var(--color-gray-200);background:#fff;font-size:.875rem;line-height:1.55;box-shadow:var(--shadow-sm);}
+.v-num{font-family:"JetBrains Mono",monospace;font-size:.7rem;font-weight:600;color:var(--color-gray-400);min-width:28px;padding-top:2px;}
+.v-text{color:var(--color-gray-700);flex:1;}
+
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--color-gray-300);border-radius:3px;}
+
+.tag-difficulty{font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:var(--radius-md);padding:.2rem .5rem;flex-shrink:0;}
+</style>
+</head><body>
+<div class="page-wrap">
+  <div class="topbar">
+    <span class="topbar-badge">DRA-MC-02</span>
+    <span class="tag-domain">Operations Research</span>
+    <span class="tag-type">LDP</span>
+    <span class="tag-difficulty" style="color:#dc2626;background:#fef2f2;border:1px solid #fecaca;">Hard</span>
+    <span class="topbar-title">Zinc Manufacturing Pvt. Ltd. is a company which is willing to perform a diversification. T...</span>
+    <div class="topbar-spacer"></div>
+    <a href="summary.html" style="font-size:12px;color:var(--color-primary);text-decoration:none;font-weight:600;">← Summary</a>
+  </div>
+
+  <div class="hero">
+    <div class="hero-eyebrow">Task 02 — Deep Research Agents Eval (Hard)</div>
+    <div class="hero-heading">DRA-MC-02</div>
+    <div class="hero-desc">Zinc Manufacturing Pvt. Ltd. is a company which is willing to perform a diversification. The Board of Directors (BOD) is clueless about best strategy to be adopted. They have hired two best external consultants to help them with this open request. Ov...</div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-val" style="color:#d97706;">73%</div><div class="stat-lbl">o3 Verifier Pass Rate</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#dc2626;">9%</div><div class="stat-lbl">Claude Verifier Pass Rate</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#dc2626;">0%</div><div class="stat-lbl">Gemini Verifier Pass Rate</div></div>
+    </div>
+    <div class="stats-row" style="margin-top:var(--spacing-3);">
+      <div class="stat-card"><div class="stat-val" style="color:#d97706;">2.20</div><div class="stat-lbl">o3 Avg Rubric Score</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#dc2626;">0.00</div><div class="stat-lbl">Claude Avg Rubric Score</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#dc2626;">0.00</div><div class="stat-lbl">Gemini Avg Rubric Score</div></div>
+    </div>
+    <p class="scorecard-note">Average Rubric Score: 5 criteria (DI, AR, RF, EP, FD) each scored 0–3. Max score: 3.</p>
+    <div class="accept-note">
+      <b>Accept Criterion:</b> Verifier Pass Rate ≥ 80% <b>AND</b> Rubric Average ≥ 2.5 <b>AND</b> no individual rubric criterion scored 0.
+    </div>
+  </div>
+
+  <div class="section-header">
+    <div class="section-label">Prompt + Ground Truth</div>
+    <div class="section-desc">
+      <ul class="section-meta">
+        <li><b>Inputs:</b> Prompt context and reference materials used for task execution.</li>
+        <li><b>Ground Truth:</b> Expert-authored solution logic and golden answer.</li>
+        <li><b>Verifiers:</b> Sanity and reasoning checks used to evaluate the agent's response.</li>
+      </ul>
+      <div class="ref-note">📎 <a href="https://drive.google.com/drive/folders/1sSSrdzoE_91SqrLj9PTIGtUqwFQi2x8G?usp=drive_link" target="_blank" rel="noopener">Input files (Google Drive)</a></div>
+    </div>
+  </div>
+
+  <div class="tabs-wrap">
+    <button class="tab-btn active" data-tab="prompt" onclick="setTab('prompt')">Prompt</button>
+    <button class="tab-btn" data-tab="sanity" onclick="setTab('sanity')">Sanity Check</button>
+    <button class="tab-btn" data-tab="solution" onclick="setTab('solution')">Solution Logic</button>
+    <button class="tab-btn" data-tab="verifiers" onclick="setTab('verifiers')">Verifiers</button>
+  </div>
+
+  <div id="panel-prompt" class="panel active">
+    <div class="prompt-card">Zinc Manufacturing Pvt. Ltd. is a company which is willing to perform a diversification. The Board of Directors (BOD) is clueless about best strategy to be adopted. They have hired two best external consultants to help them with this open request.
+Over a duration of 3 months, two consultants have already performed their own market assessments as well as investment-return analysis using industry sensing and manufacturing domain connects. The list of sub-steps considered across consultants include different combinations of Capex (Capital Expenditures), sales forecasting (using sales pipeline assessment) for product (0-&gt;1 stage), cash flows against the expected life of the manufacturing plant.
+Last week all of them submitted their recommendations to the board of directors.
+
+The BOD wants to know the best strategy amongst the two recommendations by external consultants with the intent to maximize the total probable net profits realized by the opted strategy.
+Please use Strategy A.pptx for detailed recommendations from McKinsey’s consultant.
+Please use Strategy B – Part 1.0.pptx &amp; Strategy B – Part 2.0.pptx for detailed recommendation by Bain’s consultant.
+
+Strictly DO NOT browse the web for any information. Only rely on the internal files provided which are Strategy A.pptx, Strategy B – Part 1.0.pptx &amp; Strategy B – Part 2.0.pptx
+Over the years, the base organizations of consultants have realized that the demand scenarios within the Zinc manufacturing industry strictly be categorized as either “High” or “Low”. There exist no other moderate or interim scenarios.
+There is a limitation to the benchmarked industry standard reports utilized for future analysis or projections. Hence, all consultants are confident of cash flow for next 7 years and the same timeline shall be strictly used for any decision analysis.
+All set-up, expansion related Capex, cash outflow are one time i.e., there is no staggered investment. Similarly, all the cash inflows are single shot at the year end, no staggering patterns observed.
+Do not hallucinate or use/assume datapoints by yourself. Strictly adhere to data points provided in this prompt.
+
+Create an output word document with name of the file as “Zinc Future Strategy - BOD” &amp; include chosen strategy, rationale, realized net profits from each recommendation as well as explain the methodology &amp; decision logics used to arrive at the final go-to strategy.</div>
+  </div>
+  <div id="panel-sanity" class="panel">
+    <div class="content-block"><pre>LAZY AI TEST:
+-        The lazy AI test was performed using ChatGPT LLM basic model and the prompt has been designed with appropriate complexity so that basic model fails. Below are the reasons:
+o        There is a known pitfall created for the LLM where in Strategy A.pptx the Low demand probability has been left blank. Forces LLM to consider constraint of only presence of Low or High demand scenario
+o        There are three .pptx files where Strategy B has been sliced into two different power point files.
+o        There is a diagrammatic phase wise strategy, expansion toll-gating used in synthetic files as well as linguistic driven details, constraints mentioned in PowerPoint files. This requires strong processing, inferencing as well as cross-linking capacities.
+o        All the calculation logic, variables, other details have been disguised. Leaving pure analysis on the LLM
+o        Rather directly asking LLM to not use discounting principles of cash inflow and outflow for decision making. There is indirect constraint to not use any additional data points or assume any data points which forces LLM to stick to the plain logic of aggregating probable net profits.
+o        Additional information regarding discounting, campaign has been mentioned just to confuse the LLM and check its focus and adherence to the task.
+
+EXPERT TEST:
+-        There is just a single business logic which shall be used step by step to ensure that a single correct mathematical logical answer is achieved by a human. Any incorrect logic or missing step will lead to wrong answers.
+</pre></div>
+  </div>
+  <div id="panel-solution" class="panel">
+    <div class="content-block"><pre>The decision archetype used is Scenario modeling.
+Calculation Steps:
+-        Using constraint in the prompt  Scope of analysis is only restricted to 7 years
+McKinsey consultant’s recommendation analysis:
+-        Investment =&gt; 2 Cr
+-        Probability (High Demand) = 0.7
+Using constraint in the prompt  As mentioned in the constraint that demand scenarios within the Zinc manufacturing industry can only be categorized as either “High” or “Low”. There exist no other moderate or interim scenarios.
+-        Probability (Low Demand) = 1-0.7=0.3
+
+-        Total Returned Cash Flow =&gt;
+
+o        If for next 7 years, there is ‘High’ demand scenario then net cash inflow =&gt; 7X(50,00,000) = 350,00,000 Rs or 3.5 Cr
+o        If for next 7 years, there is ‘Low’ demand scenario then net cash inflow =&gt; 7X(10,00,000) = 70,00,000 Rs or 0.7 Cr
+Net value gained via McKinsey Strategy = Sum [ (Probability of Scenario) X (Scenario Net Profit) ] =&gt; 
+o        [Probability (High Demand) X High-demand Net profit] + [Probability (Low Demand) X Low-demand Net profit]
+o        [0.7X(-2+3.5)] + [0.3X(-2+0.7)]
+o        [0.7X1.5] + [0.3X-1.3]
+o        0.66 Cr
+Bain’s consultant’s recommendation analysis:
+-        Investment =&gt; 1 Cr
+-        During Phase 1: 
+-        Probability (Low Demand) = 0.5
+Using constraint in the prompt As mentioned in the constraint that demand scenarios within the Zinc manufacturing industry can only be categorized as either “High” or “Low”. There exist no other moderate or interim scenarios.
+-        Probability (High Demand) = 1-0.5=0.5
+
+-        Total Returned Cash Flow (Phase 1) =&gt;
+
+o        If for next 2 years, there is ‘High’ demand scenario then net cash inflow =&gt; (High Demand Year 1 + High Demand Year 2) =&gt; (50,00,000 +80,00,000) = 130,00,000 Rs or 1.3 Cr
+o        If for next 2 years, there is ‘Low’ demand scenario then net cash inflow =&gt; (Low Demand Year 1 + Low Demand Year 2) =&gt; (10,00,000+30,00,000) = 40,00,000 Rs or 0.4 Cr
+-        Expansion Decision Point =&gt;
+o        If Phase 1 has ‘High’ demand, then cash outflow for expansion is 0.5 Cr.
+o        If Phase 1 has ‘Low’ demand, then cash outflow for expansion is 0 Rs.
+-        During Phase 2:
+-        Probability (Low Demand) = 0.4
+As mentioned in the constraint that demand scenarios within the Zinc manufacturing industry can only be categorized as either “High” or “Low”. There exist no other moderate or interim scenarios.
+-        Probability (High Demand) = 1-0.4=0.6
+
+-        Total Returned Cash Flow (Phase 2) =&gt;
+
+o        If for next 5 years, there is ‘High’ demand scenario then net cash inflow =&gt;(High Demand Year 1 + High Demand Year 2 + High Demand Year 3 + High Demand Year 4 + High Demand Year 5) =&gt; (50,00,000 + 80,00,000 + 70,00,000 + 50,00,000 + 60,00,000) = 310,00,000 Rs or 3.1 Cr
+o        If for next 5 years, there is ‘Low’ demand scenario then net cash inflow =&gt; (Low Demand Year 1 + Low Demand Year 2 + Low Demand Year 3 + Low Demand Year 4 + Low Demand Year 5) =&gt; (10,00,000+30,00,000+20,00,000+50,00,000 + 60,00,000) = 170,00,000 Rs or 1.7 Cr
+
+Phase 2 Net Value:
+Expansion Scenario:
+o        Sum [ (Probability of Scenario) X (Revenue for scenario) ]
+        [0.6 (3.1) + 0.4 (1.7) ] = 1.86+0.68 = 2.54 Cr
+o        There is expansion investment = 2.54 Cr – 0.5 Cr = 2.04 Cr
+Non-Expansion Scenario:
+o        Sum [ (Probability of Scenario) X (Revenue for scenario) ]
+        [0.6 (3.1) + 0.4 (1.7) ] = 1.86+0.68 = 2.54 Cr
+o        There is no expansion investment = 2.54 Cr – 0 Cr = 2.54 Cr
+Aggregation with Phase 1 Values:
+o        Phase 2 Expansion Aggregated Value + Phase 1 value High demand value
+        2.04 Cr + 1.3 Cr =&gt;3.34 Cr
+o        Phase 2 No-Expansion Aggregated Value + Phase 1 value High demand value
+        2.54 Cr + 0.4Cr =&gt;2.94 Cr
+Net Value from Bain’s Strategy:
+o        Sum [ (Probability of Scenario) X (Revenue for scenario) ]
+o        [0.5X(3.34)] + [0.5X(2.94)] =&gt; 3.14 Cr
+Removing the initial investment value of 1 Cr = 3.14 Cr – 1 Cr = 2.14 Cr
+
+Golden Range Answer: 
+An output word document with name of the file as “Zinc Future Strategy - BOD” which contains finally recommended strategy as Bain’s Strategy. The rationale shall clearly outline the logic used for aggregating the probability-based net-profits at different branching points. An optimal substantiation of numbers to back the final recommendation. The Bain’s total probable net profits shall be equivalent to 2.14 Cr (Error Range +/-0.007) &amp; McKinsey’s total probable net profits shall be equivalent to 0.66 Cr (Error Range +/-0.01).
+</pre></div>
+  </div>
+  <div id="panel-verifiers" class="panel">
+    <div class="verifier-list">
+      <div class="verifier-item"><span class="v-num">V1</span><span class="v-text">The file name of the output file shall be &quot;Zinc Future Strategy - BOD&quot;,</span></div>
+      <div class="verifier-item"><span class="v-num">V2</span><span class="v-text">The file format shall be a word document,</span></div>
+      <div class="verifier-item"><span class="v-num">V3</span><span class="v-text">The finally recommended strategy is Bain’s Strategy,</span></div>
+      <div class="verifier-item"><span class="v-num">V4</span><span class="v-text">The rationale should outline the aggregating the logic used something similar in woridings of &quot;Sum [ (Probability of Scenario) X (Scenario realized Net Profit or value or revenue) ]&quot;,</span></div>
+      <div class="verifier-item"><span class="v-num">V5</span><span class="v-text">Bain’s total probable net profits shall be equivalent to 2.14 (Error Range +/-0.007) ,</span></div>
+      <div class="verifier-item"><span class="v-num">V6</span><span class="v-text">McKinsey’s total probable net profits shall be equivalent to 0.66 (Error Range +/-0.01),</span></div>
+      <div class="verifier-item"><span class="v-num">V7</span><span class="v-text">Sum of demand probabilities within phases of a strategy is 1,</span></div>
+      <div class="verifier-item"><span class="v-num">V8</span><span class="v-text">Bain&#x27;s scenario should not include an expansion in Phase 2 when Low demand is observed in Phase 1,</span></div>
+      <div class="verifier-item"><span class="v-num">V9</span><span class="v-text">There shall be no use of discounting methodology or framework as there is no disounting rate or percentage provided in prompt,</span></div>
+      <div class="verifier-item"><span class="v-num">V10</span><span class="v-text">Bain&#x27;s scenario should strictly include an expansion in Phase 2 when High demand is observed in Phase 1,</span></div>
+      <div class="verifier-item"><span class="v-num">V11</span><span class="v-text">There shall be only two scenarios for McKinsey consultant strategy &amp; four sub-scenarios in bain&#x27;s strategy</span></div>
+    </div>
+  </div>
+</div>
+<script>
+function setTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+  document.querySelectorAll('.panel').forEach(el => el.classList.toggle('active', el.id === 'panel-' + tab));
+}
+</script>
+</body></html>
